@@ -17,16 +17,23 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
 
 - **O painel da direita precisa ser preso ao `NavigationSplitView`, não ao detalhe.** Preso ao
   detalhe, ele fica embaixo da barra e com o fundo escuro do conteúdo, diferente do app de
-  referência. Regra: `.inspector` no split view, fundo `BehindWindowMaterial()` e
-  `.toolbarBackgroundVisibility(.hidden, for: .windowToolbar)`, como no Parsers.
+  referência. Regra: `.inspector` no split view, com fundo `BehindWindowMaterial()`. Só isso já
+  dá a coluna de altura total.
+- **`.toolbarBackgroundVisibility(.hidden, for: .windowToolbar)` desliga o efeito de borda da
+  rolagem.** Uma versão deste arquivo o recomendava para o painel; com ele, o texto de qualquer
+  tela que rola passava nítido por baixo do caminho na barra. Regra: não usar. A barra fica com o
+  fundo que o sistema desenha, e cada tela escolhe só o estilo do efeito
+  (`.scrollEdgeEffectStyle(.hard, for: .top)` na leitura, `.soft` nas telas de trabalho).
 - **Cor fixa de fundo some mal no painel translúcido.** Regra: dentro do painel e no código no
   meio do texto, `Theme.fill`, `Theme.inlineCode` e `Theme.selection` (branco com opacidade).
 - **Títulos na fonte do sistema, serifa só no texto corrido.** `Theme.pageTitle`,
   `sectionTitle`, `screenTitle`; coluna de leitura `Theme.measure` centrada, e cartões, figuras,
   tabelas e código saem dela até `Theme.pageWidth` (`GuideBlock.isWide`).
-- **Vidro não passa pelo efeito de borda da barra.** Com a barra transparente, os botões em vidro
-  de um cartão apareciam nítidos atrás dos controles da barra. Regra: páginas que rolam até a
-  barra usam `.clipped()` no `ScrollView`.
+- **`.clipped()` no `ScrollView` não é remédio para vidro aparecendo atrás da barra.** O sintoma
+  (botões em vidro de um cartão nítidos atrás dos controles da barra) vinha da barra com o fundo
+  escondido, e o recorte só o disfarçava, cortando também o conteúdo que deveria rolar por baixo
+  da barra, desfocado. Regra: nenhum `.clipped()` em `ScrollView` de página. O único que sobrou
+  está no cabeçalho das Boas-vindas, onde recorta o brilho desfocado que passa da própria faixa.
 - **Desde o macOS 14, `NSView` não recorta o próprio desenho (`clipsToBounds = false`).** A
   margem de números do editor desenhava uma linha até o topo da janela. Regra: o editor liga
   `clipsToBounds` no scroll view e na régua.
@@ -77,6 +84,10 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
 
 ## Testar no app aberto
 
-- Para abrir numa tela: `./build.sh run -route chapter:c01` (rotas em `Navigation.swift`).
+- Para abrir numa tela: `./build.sh run -route <rota>`. Rotas (`Navigation.swift`): `welcome`,
+  `chapter:c01` … `chapter:c33`, `exercise:<id>` (os ids estão em `Resources/exercises.json`),
+  `editor`, `plan`, `concurrency`, `schema`. Com `-anchor c01-3` (seção) ou `-anchor c01-e3`
+  (exemplo, exercício ou pergunta) o capítulo rola até lá. `-appearance light|dark|light-hc|dark-hc`
+  força a aparência.
 - `swift test` sobe o PostgreSQL do app (o mesmo diretório de dados) e leva ~2 min, quase tudo
   nas correções de plano, cada uma numa cópia nova do banco.
