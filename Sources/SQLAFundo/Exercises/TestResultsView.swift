@@ -209,25 +209,11 @@ private struct TestRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onToggle) {
-                HStack(spacing: 10) {
-                    statusIcon.frame(width: 16)
-                    Text(test.name)
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.text)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    column("Esperado", TestText.expected(test, outcome), color: Theme.secondary)
-                        .frame(width: 150, alignment: .leading)
-                    column("Obtido", gotText, color: gotColor)
-                        .frame(width: 190, alignment: .leading)
-                    Text(outcome.map { Numbers.ms($0.ms) } ?? "")
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(Theme.secondary)
-                        .frame(width: 58, alignment: .trailing)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Theme.secondary)
-                        .rotationEffect(.degrees(expanded ? 90 : 0))
+                // Na janela estreita a coluna "Esperado" sai (está no detalhe da linha) e o nome do
+                // teste continua inteiro. A largura ideal fixa faz todas as linhas escolherem igual.
+                ViewThatFits(in: .horizontal) {
+                    summary(expected: true)
+                    summary(expected: false)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
@@ -243,6 +229,31 @@ private struct TestRow: View {
             }
         }
         .background(outcome.map { $0.passed ? Color.clear : Theme.fail.opacity(0.045) } ?? .clear)
+    }
+
+    private func summary(expected: Bool) -> some View {
+        HStack(spacing: 10) {
+            statusIcon.frame(width: 16)
+            Text(test.name)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.text)
+                .lineLimit(1)
+                .frame(minWidth: 150, idealWidth: 150, maxWidth: .infinity, alignment: .leading)
+            if expected {
+                column("Esperado", TestText.expected(test, outcome), color: Theme.secondary)
+                    .frame(width: 150, alignment: .leading)
+            }
+            column("Obtido", gotText, color: gotColor)
+                .frame(width: 190, alignment: .leading)
+            Text(outcome.map { Numbers.ms($0.ms) } ?? "")
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(Theme.secondary)
+                .frame(width: 58, alignment: .trailing)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(Theme.secondary)
+                .rotationEffect(.degrees(expanded ? 90 : 0))
+        }
     }
 
     private func column(_ title: String, _ value: String, color: Color) -> some View {

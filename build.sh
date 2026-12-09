@@ -6,6 +6,7 @@
 #   ./build.sh run -route chapter:c01   abre direto numa tela (rotas em Navigation.swift)
 #   ./build.sh run -route chapter:c01 -anchor c01-e3   rola até uma seção, exemplo ou exercício
 #   ./build.sh run -appearance light    força a aparência: light, dark, light-hc ou dark-hc
+#   ./build.sh run -window 1160x680     a janela num tamanho (nunca abaixo do mínimo)
 set -euo pipefail
 cd "$(dirname "$0")"
 

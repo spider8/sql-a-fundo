@@ -179,15 +179,22 @@ struct SchemaView: View {
                 }
                 switch browser.tab {
                 case .tables:
-                    HStack(alignment: .top, spacing: 16) {
-                        SchemaTableList(browser: browser, tables: app.info.storeTables)
-                            .frame(width: 230)
-                        if let name = browser.selection, let table = app.info.storeTables.first(where: { $0.name == name }) {
-                            SchemaTableDetail(browser: browser, table: table)
-                        } else {
-                            EmptyState(symbol: "tablecells", title: "Escolha uma tabela",
-                                       message: "Colunas, índices, constraints e uma amostra dos dados aparecem aqui.")
-                                .frame(minHeight: 240)
+                    // Na largura mínima da janela a lista ao lado espremia o detalhe até quebrar os
+                    // nomes das colunas no meio: ali a lista vira um menu acima dele.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .top, spacing: 16) {
+                            SchemaTableList(browser: browser, tables: app.info.storeTables)
+                                .frame(width: 230)
+                            tableDetail(browser)
+                                .frame(minWidth: 440, idealWidth: 440, maxWidth: .infinity, alignment: .leading)
+                        }
+                        VStack(alignment: .leading, spacing: 14) {
+                            Picker("Tabela", selection: $browser.selection) {
+                                ForEach(app.info.storeTables) { Text($0.name).tag(Optional($0.name)) }
+                            }
+                            .pickerStyle(.menu)
+                            .fixedSize()
+                            tableDetail(browser)
                         }
                     }
                 case .diagram:
@@ -202,7 +209,7 @@ struct SchemaView: View {
                                     .frame(maxWidth: .infinity)
                                     .accessibilityLabel("Diagrama das tabelas da loja e das chaves estrangeiras entre elas")
                             } else {
-                                Text("Não foi possível desenhar o diagrama.").foregroundStyle(.secondary)
+                                Text("Não foi possível desenhar o diagrama.").foregroundStyle(Theme.secondary)
                             }
                             Text("As setas saem da chave estrangeira e apontam para a tabela referenciada.")
                                 .font(.system(size: 12))
@@ -223,6 +230,18 @@ struct SchemaView: View {
             if let selection = browser.selection { await browser.loadDetail(selection, app.db) }
         }
         .animation(.smooth, value: browser.tab)
+    }
+}
+
+extension SchemaView {
+    @ViewBuilder fileprivate func tableDetail(_ browser: SchemaBrowser) -> some View {
+        if let name = browser.selection, let table = app.info.storeTables.first(where: { $0.name == name }) {
+            SchemaTableDetail(browser: browser, table: table)
+        } else {
+            EmptyState(symbol: "tablecells", title: "Escolha uma tabela",
+                       message: "Colunas, índices, constraints e uma amostra dos dados aparecem aqui.")
+                .frame(minHeight: 240)
+        }
     }
 }
 
@@ -249,7 +268,7 @@ private struct SchemaTableList: View {
                                     .foregroundStyle(Theme.text)
                                 Text("\(Numbers.integer(stats?.rows ?? table.rows)) linhas · \(table.columns.count) colunas")
                                     .font(.system(size: 11))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Theme.secondary)
                                     .monospacedDigit()
                             }
                             Spacer(minLength: 4)
@@ -289,7 +308,7 @@ private struct SchemaTableDetail: View {
                 if let stats {
                     Text("\(Numbers.integer(stats.rows)) linhas · \(SchemaBrowser.size(stats.bytes)) com índices e TOAST")
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondary)
                         .monospacedDigit()
                 }
                 Spacer()
@@ -423,7 +442,7 @@ private struct SchemaTableDetail: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(c.from.map { "\($0) · \(c.name)" } ?? c.name)
                     .font(.system(size: 12, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondary)
                 Text(CodePalette.attributed(c.definition, size: 12))
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
@@ -512,7 +531,7 @@ struct SchemaInspector: View {
                 section("Schemas dos capítulos") {
                     Text("Capítulos com tabelas próprias rodam no schema deles, com a loja (public) atrás no search_path.")
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(chapterSchemas, id: \.self) { id in
@@ -546,7 +565,7 @@ struct SchemaInspector: View {
 
     private func fact(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label).font(.system(size: 12)).foregroundStyle(.secondary)
+            Text(label).font(.system(size: 12)).foregroundStyle(Theme.secondary)
             Spacer(minLength: 12)
             Text(value).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.text).monospacedDigit()
         }

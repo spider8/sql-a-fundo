@@ -162,7 +162,7 @@ private struct ExerciseHeader: View {
             VStack(alignment: .leading, spacing: 4) {
                 LabelText(eyebrow, color: Catalog.exercises)
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(ex.title).font(Theme.screenTitle)
+                    Text(ex.title).font(Theme.screenTitle).lineLimit(1).layoutPriority(1)
                     Text(ex.concept).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(1)
                 }
             }
@@ -187,7 +187,8 @@ private struct ExerciseHeader: View {
         let ex = session.exercise
         let all = app.book.exercises
         let n = (all.firstIndex { $0.id == ex.id } ?? 0) + 1
-        return "Módulo \(ex.module + 1) · \(app.book.modules[ex.module]) · \(n) de \(all.count)"
+        // O nome do módulo já está na barra e no painel.
+        return "Módulo \(ex.module + 1) · exercício \(n) de \(all.count)"
     }
 
     @ViewBuilder private var status: some View {
@@ -248,7 +249,7 @@ private struct BriefPane: View {
                             .foregroundStyle(TokenPalette.identifier)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
-                            .background(Theme.inlineCode, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .background(Theme.inlineCode, in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
                     }
                     Text(ordered ? "nesta ordem; a ordem das linhas também conta" : "nesta ordem; a ordem das linhas não importa")
                         .font(.system(size: 12))

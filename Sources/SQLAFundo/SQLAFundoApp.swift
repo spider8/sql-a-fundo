@@ -28,6 +28,9 @@ struct SQLAFundoApp: App {
         // aberto por `-route` até lá.
         navigator.anchor = UserDefaults.standard.string(forKey: "anchor")
         _navigator = State(initialValue: navigator)
+        // `-window 1160x680` abre a janela num tamanho, para conferir o mínimo sem arrastar a borda.
+        let size = (UserDefaults.standard.string(forKey: "window") ?? "").split(separator: "x").compactMap { Double($0) }
+        if size.count == 2 { LaunchWindow.open(at: NSSize(width: size[0], height: size[1])) }
     }
 
     var body: some Scene {
@@ -38,7 +41,9 @@ struct SQLAFundoApp: App {
             ContentView()
                 .environment(navigator)
                 .environment(app)
-                .frame(minWidth: 1100, minHeight: 680)
+                // Barra lateral (260) + conteúdo (560) + painel (340). Com 1100 a conta não fechava e
+                // a barra lateral ficava com 30 pt para fora da janela.
+                .frame(minWidth: 1160, minHeight: 680)
                 .task {
                     delegate.app = app
                     await app.db.start()
@@ -107,6 +112,28 @@ struct SQLAFundoApp: App {
         let sequence = exercises.contains(navigator.route) ? exercises : app.catalog.sequence
         guard let i = sequence.firstIndex(of: navigator.route), sequence.indices.contains(i + delta) else { return nil }
         return sequence[i + delta]
+    }
+}
+
+/// O tamanho pedido por `-window`, aplicado à primeira janela que aparecer.
+@MainActor
+private enum LaunchWindow {
+    private static var pending: NSSize?
+
+    static func open(at size: NSSize) {
+        pending = size
+        // Na primeira atualização da janela, e não quando ela vira a principal: aberto em segundo
+        // plano, o app nunca recebe esse aviso.
+        NotificationCenter.default.addObserver(forName: NSWindow.didUpdateNotification, object: nil, queue: .main) { note in
+            guard let window = note.object as? NSWindow else { return }
+            Task { @MainActor in
+                guard let size = pending, window.canBecomeMain else { return }
+                pending = nil
+                // Nunca abaixo do mínimo que a janela aceita ao arrastar.
+                let least = window.contentMinSize
+                window.setContentSize(NSSize(width: max(size.width, least.width), height: max(size.height, least.height)))
+            }
+        }
     }
 }
 

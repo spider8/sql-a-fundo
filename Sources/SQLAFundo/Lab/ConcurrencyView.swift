@@ -60,26 +60,33 @@ struct ConcurrencyView: View {
                 .labelsHidden()
                 .fixedSize()
             }
-            HStack(spacing: 12) {
-                if lab.mode == .scenario {
-                    Picker("Roteiro", selection: $lab.scenario) {
-                        ForEach(ConcurrencyScenario.all) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                    .fixedSize()
-                }
-                Picker("Isolamento", selection: $lab.isolation) {
-                    ForEach(ConcurrencyLab.Isolation.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-                .help(lab.mode == .scenario ? "Nível usado no BEGIN dos roteiros" : "Nível usado pelo botão BEGIN")
-                Spacer()
+            // Os dois seletores lado a lado não cabem na largura mínima da janela.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { pickers(lab) }
+                VStack(alignment: .leading, spacing: 8) { pickers(lab) }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .controlSize(.small)
         }
+    }
+
+    @ViewBuilder private func pickers(_ lab: ConcurrencyLab) -> some View {
+        @Bindable var lab = lab
+        if lab.mode == .scenario {
+            Picker("Roteiro", selection: $lab.scenario) {
+                ForEach(ConcurrencyScenario.all) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .fixedSize()
+        }
+        Picker("Isolamento", selection: $lab.isolation) {
+            ForEach(ConcurrencyLab.Isolation.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
+        .help(lab.mode == .scenario ? "Nível usado no BEGIN dos roteiros" : "Nível usado pelo botão BEGIN")
     }
 }
 
@@ -138,7 +145,7 @@ private struct ConcurrencyBanner: View {
                         .font(.system(size: 13, weight: .bold))
                     Text(detail(entry.side, blockers))
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 12)
@@ -193,7 +200,7 @@ struct ConcurrencyLocksButton: View {
                 }
                 Text("granted = false é quem está na fila. transactionid é o lock que cada transação segura no próprio xid: quem espera uma linha alterada espera por ele.")
                     .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)
@@ -307,7 +314,7 @@ struct ConcurrencyInspector: View {
                     }
                     Text(progress(lab))
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondary)
                 }
 
                 section("Isolamento") {
@@ -387,7 +394,7 @@ private struct ScenarioRow: View {
                     .foregroundStyle(selected ? Theme.text : Theme.prose)
                 Text(scenario.summary)
                     .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 10)
