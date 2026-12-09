@@ -9,7 +9,7 @@ public final class StoreDatabase: Sendable {
     public static let gradingName = "loja_correcao"
     public static let template = "loja_modelo"
     /// Sobe quando muda o jeito de montar o modelo, para os bancos antigos serem refeitos.
-    static let buildVersion = 4
+    static let buildVersion = 5
 
     public let server: PostgresServer
     public let info: DatabaseInfo
@@ -77,7 +77,7 @@ public final class StoreDatabase: Sendable {
         guard !walSetups.isEmpty else { return }
         let db = try connect("preparo", database: database)
         for (schema, setup) in walSetups.sorted(by: { $0.key < $1.key }) {
-            let statements = SQLText.split(setup).map(\.text)
+            let statements = Self.statements(ofSetup: setup, schema: schema)
             guard let first = statements.firstIndex(where: { $0.contains("pg_switch_wal()") }) else { continue }
             let replay = statements[first...]
             let filled = Set(replay.compactMap(Self.insertTarget))
@@ -87,6 +87,26 @@ public final class StoreDatabase: Sendable {
             if let e = run.error {
                 throw PGError(code: e.code, message: "Regravar o WAL do \(schema) falhou: \(e.message)")
             }
+        }
+    }
+
+    /// Os comandos do setup de um capítulo, com o `ANALYZE;` sem tabela limitado ao schema do
+    /// capítulo e ao public. No guia original cada capítulo era preparado sozinho; aqui todos os
+    /// schemas moram no mesmo banco, e um ANALYZE do banco inteiro apagava as estatísticas que
+    /// outro capítulo deixou velhas de propósito (o capítulo 16 ensina com elas).
+    static func statements(ofSetup setup: String, schema: String) -> [String] {
+        SQLText.split(setup).map { statement in
+            let bare = SQLText.stripComments(statement.text).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard bare.range(of: #"^ANALYZE\s*;?$"#, options: [.regularExpression, .caseInsensitive]) != nil else { return statement.text }
+            return """
+                DO $$
+                DECLARE t regclass;
+                BEGIN
+                  FOR t IN SELECT c.oid FROM pg_class c
+                           WHERE c.relnamespace IN ('\(schema)'::regnamespace, 'public'::regnamespace) AND c.relkind IN ('r', 'm', 'p')
+                  LOOP EXECUTE 'ANALYZE ' || t; END LOOP;
+                END $$
+                """
         }
     }
 
@@ -115,7 +135,8 @@ public final class StoreDatabase: Sendable {
             for (k, id) in chapters.enumerated() {
                 progress("Preparando o capítulo \(Int(id.dropFirst()) ?? 0)", 0.15 + 0.8 * Double(k) / Double(chapters.count))
                 try db.execNow("CREATE SCHEMA IF NOT EXISTS \(id)")
-                let run = try ScriptRunner.run(db, info.setups[id] ?? "", searchPath: "\(id), public", mode: .raw)
+                let setup = Self.statements(ofSetup: info.setups[id] ?? "", schema: id).joined(separator: ";\n")
+                let run = try ScriptRunner.run(db, setup, searchPath: "\(id), public", mode: .raw)
                 if let e = run.error { failures[id] = e.message }
                 _ = try? db.execNow("ROLLBACK")
             }

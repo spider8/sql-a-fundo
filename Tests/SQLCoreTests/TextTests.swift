@@ -94,3 +94,16 @@ import Testing
         #expect(spans.last?.kind == .comment)
     }
 }
+
+@Suite struct ChapterSetupTests {
+    @Test func bareAnalyzeStaysInsideTheChapter() {
+        let setup = "CREATE TABLE t (id int);\nANALYZE t;\n-- tudo\nANALYZE;\nVACUUM ANALYZE t;"
+        let s = StoreDatabase.statements(ofSetup: setup, schema: "c21")
+        #expect(s.count == 4)
+        #expect(s[1] == "ANALYZE t")
+        #expect(s[2].contains("'c21'::regnamespace") && s[2].hasPrefix("DO $$"))
+        #expect(s[3] == "VACUUM ANALYZE t")
+        // O bloco DO tem ponto e vírgula dentro: continua um comando só ao ser dividido de novo.
+        #expect(SQLText.split(s.joined(separator: ";\n")).count == 4)
+    }
+}
