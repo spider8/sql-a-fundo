@@ -1,0 +1,78 @@
+# Gotchas
+
+Coisas que custaram tempo neste projeto e a regra que evita repetir.
+
+## Visual
+
+- **O app segue o Liquid Glass do macOS 26, não o visual antigo.** A primeira versão desenhava
+  botões e cartões à mão, com cores fixas, e parecia um app legado ao lado do Language Model
+  Builder. Regra: botões com `.glass`/`.glassProminent`, grupos de botões em `ActionBar`
+  (`GlassEffectContainer`), vidro só na camada de controles e conteúdo em superfícies discretas
+  com cantos concêntricos (`Theme.cardRadius`/`innerRadius`). Nada de `ButtonStyle` próprio.
+- **Itens `.primaryAction` da barra não vão para a direita quando há inspector.** Ficam colados no
+  título. Regra: o botão do painel mora na `.toolbar` do conteúdo do inspector (com
+  `ToolbarSpacer(.flexible)`); com o painel fechado, volta para a barra principal.
+- **`safeAreaInset` no `List` da barra lateral deixa o texto da lista por baixo do rodapé.** O
+  efeito de borda de rolagem não vale para o `List`. Regra: rodapé num `VStack` abaixo da lista.
+
+- **O painel da direita precisa ser preso ao `NavigationSplitView`, não ao detalhe.** Preso ao
+  detalhe, ele fica embaixo da barra e com o fundo escuro do conteúdo, diferente do app de
+  referência. Regra: `.inspector` no split view, fundo `BehindWindowMaterial()` e
+  `.toolbarBackgroundVisibility(.hidden, for: .windowToolbar)`, como no Parsers.
+- **Cor fixa de fundo some mal no painel translúcido.** Regra: dentro do painel e no código no
+  meio do texto, `Theme.fill`, `Theme.inlineCode` e `Theme.selection` (branco com opacidade).
+- **Títulos na fonte do sistema, serifa só no texto corrido.** `Theme.pageTitle`,
+  `sectionTitle`, `screenTitle`; coluna de leitura `Theme.measure` centrada, e cartões, figuras,
+  tabelas e código saem dela até `Theme.pageWidth` (`GuideBlock.isWide`).
+- **Vidro não passa pelo efeito de borda da barra.** Com a barra transparente, os botões em vidro
+  de um cartão apareciam nítidos atrás dos controles da barra. Regra: páginas que rolam até a
+  barra usam `.clipped()` no `ScrollView`.
+- **Desde o macOS 14, `NSView` não recorta o próprio desenho (`clipsToBounds = false`).** A
+  margem de números do editor desenhava uma linha até o topo da janela. Regra: o editor liga
+  `clipsToBounds` no scroll view e na régua.
+- **`ScrollView([.horizontal, .vertical])` centraliza conteúdo menor que ele.** A grade de
+  resultado ficava no meio do painel. Regra: `.defaultScrollAnchor(.topLeading)`.
+- **Botão só com `Image(systemName:)` recebe do VoiceOver o nome do símbolo, às vezes errado**
+  ("Ir ao final" no botão de voltar ao início). Regra: `Label("…", systemImage:)` com
+  `.labelStyle(.iconOnly)`.
+- **Um `NSScrollView` dentro da página prende a roda do mouse.** Regra: os editores usam
+  `PassthroughScrollView`, que repassa a rolagem vertical quando não tem o que rolar.
+- **Controle repetido no inspector e na tela é ruído.** O inspector explica; os controles ficam
+  num lugar só.
+
+## PostgreSQL
+
+- **O guia foi escrito no PGlite: sem workers paralelos, sem JIT e sem autovacuum.** Com os
+  padrões de um servidor, planos dos exercícios saíam diferentes (`Gather Merge`, `Sort` extra,
+  `Nested Loop` no lugar de `Hash Join`). Regra: `PostgresServer.configure()` aplica esses
+  ajustes com `ALTER SYSTEM`, inclusive num servidor que já estava no ar.
+- **`synchronous_commit = off` impede o VACUUM logo depois de um INSERT de marcar páginas como
+  visíveis.** Sem o commit gravado no WAL, o hint bit não é posto, a página não fica all-visible,
+  e um exercício de Index Only Scan falha. Regra: não usar commit assíncrono.
+- **Escritas revertidas também incham as tabelas, e o planner estima linhas pelo tamanho do
+  arquivo.** Depois de muitas correções, `clientes` tinha 3 páginas em vez de 1 e o plano trocava
+  de algoritmo. Regra: corretores rodam em `loja_correcao`, trocado por uma cópia nova do modelo
+  depois de cada correção (`DatabaseService.grade`). Rode todos os testes de um clique num `grade`.
+- **LSNs gravados no setup do capítulo 22 vencem com a reciclagem do WAL.** Regra: depois de cada
+  cópia do modelo, `refreshWALRanges` regrava a faixa; `wal_keep_size` segura os segmentos.
+- **Copiar o modelo com a estratégia padrão (WAL_LOG) passa ~350 MB pelo WAL.** Regra:
+  `STRATEGY FILE_COPY`, meio segundo.
+- **Mudou o jeito de montar o modelo? Suba `StoreDatabase.buildVersion`.** O marcador no
+  `COMMENT ON DATABASE` guarda versão e impressão digital do conteúdo; sem isso, o banco antigo
+  continua valendo.
+
+- **O laboratório de concorrência muda `loja` de verdade (COMMIT).** Ele devolve os valores no fim
+  do roteiro e ao recomeçar; ao sair do app, `AppDelegate.applicationShouldTerminate` espera esse
+  restauro (no máximo 3 s) antes de parar o servidor. `willTerminate` não serve: é síncrono.
+
+## Swift
+
+- **`internal` é palavra reservada**: `if let internal = …` não compila.
+- **`defer` que altera o valor devolvido não muda a cópia já devolvida.** Regra: ajustar antes do
+  `return`.
+
+## Testar no app aberto
+
+- Para abrir numa tela: `./build.sh run -route chapter:c01` (rotas em `Navigation.swift`).
+- `swift test` sobe o PostgreSQL do app (o mesmo diretório de dados) e leva ~2 min, quase tudo
+  nas correções de plano, cada uma numa cópia nova do banco.

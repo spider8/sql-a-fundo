@@ -1,0 +1,74 @@
+import Foundation
+import Observation
+import SQLCore
+
+/// O que o app carrega uma vez: guia, exercícios, gravações dos laboratórios e o banco.
+@MainActor
+@Observable
+final class AppModel {
+    let guide: Guide
+    let book: ExerciseBook
+    let labs: [String: LabRecording]
+    let info: DatabaseInfo
+    let catalog: Catalog
+    let db: DatabaseService
+    let progress = ProgressStore()
+    /// Estado das telas do laboratório, dividido entre a tela e o painel lateral dela.
+    let queryEditor = QueryEditorModel()
+    let planLab = PlanLab()
+    let concurrencyLab = ConcurrencyLab()
+    let schemaBrowser = SchemaBrowser()
+    private var sessions: [String: ExerciseSession] = [:]
+
+    init() {
+        let dir = ResourceLocator.directory
+        do {
+            guide = try Guide.load(from: dir)
+            book = try ExerciseBook.load(from: dir)
+            labs = try LabRecording.loadAll(from: dir)
+            info = try DatabaseInfo.load(from: dir)
+        } catch {
+            fatalError("Recursos do app faltando em \(dir.path): \(error)")
+        }
+        catalog = Catalog(guide: guide)
+        db = DatabaseService(info: info)
+    }
+
+    func session(for exercise: Exercise) -> ExerciseSession {
+        if let s = sessions[exercise.id] { return s }
+        let s = ExerciseSession(exercise: exercise, app: self)
+        sessions[exercise.id] = s
+        return s
+    }
+
+    /// Capítulos com setup próprio rodam no schema deles, com a loja (public) atrás.
+    func searchPath(forChapter id: String) -> String {
+        info.setups[id] != nil ? "\(id), public" : "public"
+    }
+
+    /// Nome da tela e da seção onde ela fica, para a barra de navegação e os recentes.
+    func title(of route: Route) -> String {
+        switch route {
+        case .welcome: "Boas-vindas"
+        case .exercise(let id): book.exercise(id: id)?.title ?? ""
+        case .chapter(let id): guide.chapter(id: id)?.title ?? ""
+        default: catalog.item(for: route)?.item.title ?? ""
+        }
+    }
+
+    func section(of route: Route) -> String? {
+        switch route {
+        case .welcome: nil
+        case .exercise(let id): book.exercise(id: id).map { "Exercícios › " + book.modules[$0.module] }
+        default: catalog.item(for: route)?.section.title
+        }
+    }
+
+    /// Fração dos exercícios do playground resolvidos e capítulos lidos.
+    var overallProgress: Double {
+        let solved = book.exercises.filter { progress.progress($0.id).solved }.count
+        let chapters = progress.state.visitedChapters.intersection(guide.chapters.map(\.id)).count
+        let total = book.exercises.count + guide.chapters.count
+        return total == 0 ? 0 : Double(solved + chapters) / Double(total)
+    }
+}
