@@ -125,6 +125,14 @@ struct CodeEditor: NSViewRepresentable {
         }
         editor.string = text
         context.coordinator.rehighlight()
+        // O editor abre no começo. A margem de números entra como recuo do conteúdo: um texto
+        // mais largo que o editor nascia em x = 0, com o começo de cada linha por baixo dela.
+        editor.setSelectedRange(NSRange(location: 0, length: 0))
+        DispatchQueue.main.async {
+            let clip = scroll.contentView
+            clip.scroll(to: NSPoint(x: -clip.contentInsets.left, y: -clip.contentInsets.top))
+            scroll.reflectScrolledClipView(clip)
+        }
         return scroll
     }
 
