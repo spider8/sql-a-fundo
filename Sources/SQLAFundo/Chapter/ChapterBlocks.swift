@@ -6,7 +6,7 @@ import SwiftUI
 struct BlockList: View {
     let blocks: [GuideBlock]
     let chapter: Chapter
-    var textSize: CGFloat = 16
+    var textSize: CGFloat = Theme.readingSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -24,7 +24,7 @@ struct BlockView: View {
     @Environment(AppModel.self) private var app
     let block: GuideBlock
     let chapter: Chapter
-    var textSize: CGFloat = 16
+    var textSize: CGFloat = Theme.readingSize
     /// Posição da figura no capítulo, para o rótulo "Figura 3".
     var figureNumber: Int?
 
@@ -34,10 +34,12 @@ struct BlockView: View {
             RichTextView(blocks: BlockCache.rich(html), size: textSize)
         case .heading(let level, let text, _):
             Text(text)
-                .font(level <= 3 ? .system(size: 18, weight: .semibold) : Theme.subheading)
+                .font(level <= 3 ? .system(size: 18, weight: .bold) : Theme.subheading)
                 .foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, level <= 3 ? 10 : 4)
+                .padding(.top, level <= 3 ? 12 : 6)
+                .padding(.bottom, -6)
+                .accessibilityAddTraits(.isHeader)
         case .quote(let html):
             HStack(alignment: .top, spacing: 14) {
                 Capsule().fill(Theme.tertiary).frame(width: 3)

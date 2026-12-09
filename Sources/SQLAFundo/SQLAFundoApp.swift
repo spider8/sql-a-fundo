@@ -22,7 +22,11 @@ struct SQLAFundoApp: App {
         let requested = UserDefaults.standard.string(forKey: "route").flatMap(Route.init(key:))
         let saved = app.progress.state.lastRoute.flatMap(Route.init(key:))
         _app = State(initialValue: app)
-        _navigator = State(initialValue: Navigator(start: requested ?? saved ?? .welcome))
+        let navigator = Navigator(start: requested ?? saved ?? .welcome)
+        // `-anchor c01-3` (seção) ou `-anchor c01-e3` (exemplo, exercício, pergunta) rola o capítulo
+        // aberto por `-route` até lá.
+        navigator.anchor = UserDefaults.standard.string(forKey: "anchor")
+        _navigator = State(initialValue: navigator)
     }
 
     var body: some Scene {

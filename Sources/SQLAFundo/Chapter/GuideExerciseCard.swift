@@ -21,9 +21,10 @@ struct GuideExerciseCard: View {
     private enum Busy { case running, checking }
 
     var body: some View {
-        Card {
+        TitledCard {
+            header
+        } content: {
             VStack(alignment: .leading, spacing: 14) {
-                header
                 RichTextView(html: exercise.task, size: 15)
                 editor
                 actions
@@ -68,8 +69,10 @@ struct GuideExerciseCard: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             LabelText(exercise.num, color: Catalog.color(ofPart: chapter.part))
             Text(exercise.title)
-                .font(.system(size: 14, weight: .semibold))
+                .font(Theme.cardTitle)
                 .foregroundStyle(Theme.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 10)
             Spacer(minLength: 8)
             if progress.solved {
                 Pill(text: "resolvido", color: Theme.pass, symbol: "checkmark")
@@ -168,8 +171,7 @@ struct GuideExerciseCard: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.warn.opacity(0.06), in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous).strokeBorder(Theme.warn.opacity(0.2)))
+        .tinted(Theme.warn)
         .transition(.opacity)
     }
 
@@ -191,7 +193,7 @@ struct GuideExerciseCard: View {
             }
             if !exercise.explain.isEmpty {
                 LabelText("Por quê").padding(.top, 4)
-                BlockList(blocks: exercise.explain, chapter: chapter)
+                BlockList(blocks: exercise.explain, chapter: chapter, textSize: 15)
             }
         }
         .transition(.opacity)

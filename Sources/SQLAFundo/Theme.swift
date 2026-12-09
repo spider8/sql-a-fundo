@@ -100,7 +100,7 @@ enum Theme {
 
     /// Corpo do texto corrido dos capítulos, em serifa, e a entrelinha em fração do corpo.
     static let readingSize: CGFloat = 17
-    static let readingLeading: CGFloat = 0.4
+    static let readingLeading: CGFloat = 0.38
     /// Coluna de leitura (~70 caracteres na serifa de 17 pt) e largura da página, onde cartões,
     /// figuras e tabelas saem da coluna para os dois lados.
     static let measure: CGFloat = 600
@@ -182,6 +182,27 @@ struct Card<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .card()
+    }
+}
+
+/// Cartão com uma faixa de título separada do corpo por um fio: exemplo, exercício, pergunta,
+/// laboratório e figura.
+struct TitledCard<Header: View, Content: View>: View {
+    @ViewBuilder let header: Header
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header
+                .padding(.horizontal, 16)
+                .frame(minHeight: 42)
+            Divider().overlay(Theme.hairline)
+            content
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
     }
 }
 

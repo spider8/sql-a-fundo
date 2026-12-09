@@ -12,9 +12,10 @@ struct LabPlayerView: View {
     @State private var playing = false
 
     var body: some View {
-        Card {
+        TitledCard {
+            header
+        } content: {
             VStack(alignment: .leading, spacing: 14) {
-                header
                 if let recording, recording.setupError == nil, !recording.steps.isEmpty {
                     player(recording)
                 } else {
@@ -28,8 +29,10 @@ struct LabPlayerView: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             LabelText("Laboratório", color: Catalog.lab)
             Text(title)
-                .font(.system(size: 14, weight: .semibold))
+                .font(Theme.cardTitle)
                 .foregroundStyle(Theme.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 10)
             Spacer(minLength: 8)
             if let recording, recording.setupError == nil {
                 Pill(text: "\(recording.sessions.count) sessões · \(recording.steps.count) passos", color: Theme.secondary, symbol: "record.circle")

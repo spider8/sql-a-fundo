@@ -17,7 +17,7 @@ struct ChapterView: View {
             ScrollView {
                 // Coluna de leitura centrada; cartões, figuras, tabelas e código saem dela para os
                 // dois lados, como no app de referência.
-                LazyVStack(spacing: 18) {
+                LazyVStack(spacing: 20) {
                     ChapterHeader(chapter: chapter, color: color)
                         .frame(maxWidth: Theme.measure, alignment: .leading)
                         .id(ReaderRow.top)
@@ -37,8 +37,8 @@ struct ChapterView: View {
                 }
                 .scrollTargetLayout()
                 .frame(maxWidth: Theme.pageWidth)
-                .padding(.horizontal, 44)
-                .padding(.top, 34)
+                .padding(.horizontal, 40)
+                .padding(.top, 28)
                 .padding(.bottom, 64)
                 .frame(maxWidth: .infinity)
             }
@@ -153,27 +153,30 @@ final class ReadingPosition {
 }
 
 private struct ChapterHeader: View {
-    @Environment(AppModel.self) private var app
     let chapter: Chapter
     let color: Color
 
     var body: some View {
-        let read = app.progress.state.visitedChapters.contains(chapter.id)
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                LabelText("Capítulo \(chapter.num)", color: color)
-                Pill(text: read ? "Lido" : "Em leitura", color: read ? Theme.pass : Theme.secondary,
-                     symbol: read ? "checkmark" : "book")
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Capítulo \(chapter.num)")
+                .textCase(.uppercase)
+                .font(Theme.label(11))
+                .tracking(1.6)
+                .foregroundStyle(color)
             Text(chapter.title)
                 .font(Theme.pageTitle)
                 .foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
-            RichTextView(blocks: BlockCache.rich(chapter.lede), size: 17, color: Theme.secondary)
+                .padding(.top, 10)
+                .accessibilityAddTraits(.isHeader)
+            RichTextView(blocks: BlockCache.rich(chapter.lede), size: 18, color: Theme.secondary, italic: true)
+                .padding(.top, 18)
             Text(chapter.summary)
-                .font(.system(size: 12))
+                .font(.callout)
                 .foregroundStyle(Theme.secondary)
-            Divider().overlay(Theme.hairline).padding(.top, 4)
+                .monospacedDigit()
+                .padding(.top, 16)
+            Divider().overlay(Theme.hairline).padding(.top, 18)
         }
     }
 }
@@ -193,7 +196,8 @@ private struct SectionTitle: View {
                 .foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 26)
+        .padding(.top, 28)
+        .padding(.bottom, -4)
         .accessibilityAddTraits(.isHeader)
     }
 }
@@ -295,32 +299,36 @@ struct ChapterInspector: View {
                     LabelText("Exercícios")
                     Spacer()
                     Text("\(solved) de \(exercises.count)")
-                        .font(.system(size: 11, design: .monospaced))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
                         .foregroundStyle(Theme.secondary)
                 }
                 ProgressView(value: Double(solved), total: Double(exercises.count))
                     .tint(Theme.pass)
                     .padding(.bottom, 4)
-                ForEach(exercises) { ex in
+                ForEach(Array(exercises.enumerated()), id: \.element.id) { i, ex in
                     let done = app.progress.progress(ex.id).solved
                     Button { nav.go(.chapter(chapter.id), anchor: ex.id) } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Image(systemName: done ? "checkmark.circle.fill" : "circle")
                                 .font(.system(size: 11))
-                                .foregroundStyle(done ? Theme.pass : Theme.secondary)
-                            Text(ex.num)
+                                .foregroundStyle(done ? Theme.pass : Theme.tertiary)
+                                .accessibilityLabel(done ? "resolvido" : "por fazer")
+                            Text("\(i + 1)")
                                 .font(.system(size: 11, design: .monospaced))
                                 .foregroundStyle(Theme.secondary)
+                                .frame(width: 16, alignment: .trailing)
                             Text(ex.title)
                                 .font(.system(size: 13))
                                 .foregroundStyle(Theme.prose)
                                 .lineLimit(1)
                         }
+                        .padding(.vertical, 2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help(ex.title)
+                    .help("\(ex.num): \(ex.title)")
                 }
             }
         }

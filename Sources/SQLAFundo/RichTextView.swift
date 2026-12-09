@@ -7,6 +7,8 @@ struct RichTextView: View {
     let blocks: [RichBlock]
     var size: CGFloat = 15
     var color: Color = Theme.prose
+    /// O lide do capítulo: tudo em itálico.
+    var italic = false
 
     init(html: String, size: CGFloat = 15, color: Color = Theme.prose) {
         blocks = RichText.parse(html)
@@ -14,20 +16,21 @@ struct RichTextView: View {
         self.color = color
     }
 
-    init(blocks: [RichBlock], size: CGFloat = 15, color: Color = Theme.prose) {
+    init(blocks: [RichBlock], size: CGFloat = 15, color: Color = Theme.prose, italic: Bool = false) {
         self.blocks = blocks
         self.size = size
         self.color = color
+        self.italic = italic
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: size * 0.8) {
+        VStack(alignment: .leading, spacing: size * 0.9) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
                 switch block {
                 case .paragraph(let runs):
-                    Text(Self.attributed(runs, size: size))
+                    Text(Self.attributed(runs, size: size, italic: italic))
                         .foregroundStyle(color)
-                        .lineSpacing(size * 0.3)
+                        .lineSpacing(size * Theme.readingLeading)
                         .fixedSize(horizontal: false, vertical: true)
                 case .heading(let runs, _):
                     Text(Self.attributed(runs, size: size + 2))
@@ -35,13 +38,13 @@ struct RichTextView: View {
                         .foregroundStyle(Theme.text)
                         .padding(.top, 6)
                 case .list(let items):
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: size * 0.4) {
                         ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("•").foregroundStyle(Theme.secondary)
+                                Text("•").font(.system(size: size, design: .serif)).foregroundStyle(Theme.secondary).accessibilityHidden(true)
                                 Text(Self.attributed(item, size: size))
                                     .foregroundStyle(color)
-                                    .lineSpacing(size * 0.3)
+                                    .lineSpacing(size * Theme.readingLeading)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -54,15 +57,15 @@ struct RichTextView: View {
         .textSelection(.enabled)
     }
 
-    static func attributed(_ runs: [RichInline], size: CGFloat) -> AttributedString {
+    static func attributed(_ runs: [RichInline], size: CGFloat, italic allItalic: Bool = false) -> AttributedString {
         var out = AttributedString()
         for run in runs {
             switch run {
             case .text(let s, let bold, let italic):
                 var a = AttributedString(s)
                 var font = Font.system(size: size, design: .serif)
-                if bold { font = font.weight(.semibold) }
-                if italic { font = font.italic() }
+                if bold { font = font.weight(.bold) }
+                if italic || allItalic { font = font.italic() }
                 a.font = font
                 out += a
             case .code(let s):
@@ -73,7 +76,7 @@ struct RichTextView: View {
                 out += a
             case .link(let s, let url):
                 var a = AttributedString(s)
-                a.font = .system(size: size, design: .serif)
+                a.font = allItalic ? .system(size: size, design: .serif).italic() : .system(size: size, design: .serif)
                 a.link = URL(string: url)
                 a.foregroundColor = Theme.link
                 a.underlineStyle = .single

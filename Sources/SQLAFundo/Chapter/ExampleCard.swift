@@ -21,9 +21,10 @@ struct ExampleCard: View {
     var body: some View {
         let code = app.progress.exampleCode(example.id) ?? example.sql
         let statements = SQLText.split(code)
-        Card(padding: 14) {
+        TitledCard {
+            header(mode: effectiveMode(statements))
+        } content: {
             VStack(alignment: .leading, spacing: 12) {
-                header(mode: effectiveMode(statements))
                 CodeEditor(text: codeBinding, marks: marks(for: code), fontSize: Self.fontSize, onRun: { execute(explain: false) })
                     .frame(height: Self.editorHeight(code))
                     .editorFrame()
@@ -51,9 +52,10 @@ struct ExampleCard: View {
     private func header(mode: RunMode) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(example.title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(Theme.cardTitle)
                 .foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 10)
             Spacer(minLength: 8)
             if let code = example.expectError {
                 Pill(text: "erro esperado", color: Theme.warn, symbol: "exclamationmark.triangle")
@@ -95,21 +97,21 @@ struct ExampleCard: View {
                     .buttonStyle(.glass)
                     .help("Roda o exemplo desfeito ao final e mostra o EXPLAIN ANALYZE da última consulta.")
                 }
-                if edited {
-                    Button { app.progress.setExampleCode(example.id, example.sql, original: example.sql) } label: {
-                        Label("Restaurar", systemImage: "arrow.counterclockwise")
-                    }
-                    .buttonStyle(.glass)
-                    .help("Volta ao código original do exemplo.")
-                }
             }
             .disabled(!app.db.isReady || running)
-            Spacer(minLength: 0)
             if running {
                 ProgressView().controlSize(.small)
                 Button("Interromper") { app.db.cancelRunning() }
                     .buttonStyle(.borderless)
-                    .font(.system(size: 12))
+            }
+            Spacer(minLength: 0)
+            if edited {
+                Button { app.progress.setExampleCode(example.id, example.sql, original: example.sql) } label: {
+                    Label("Restaurar", systemImage: "arrow.counterclockwise")
+                }
+                .buttonStyle(.glass)
+                .help("Volta ao código original do exemplo.")
+                .disabled(running)
             }
         }
         .controlSize(.small)
@@ -125,7 +127,7 @@ struct ExampleCard: View {
                     LabelText("Plano")
                     PlanTreeView(plan: plan)
                 }
-                .well()
+                .well(padding: 12)
             } else if run.error != nil || run.internalError != nil {
                 RunOutputView(run: run, expectError: example.expectError)
             } else {

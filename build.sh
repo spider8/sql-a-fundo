@@ -3,7 +3,9 @@
 #   ./build.sh          compila (release)
 #   ./build.sh debug    compila em modo debug
 #   ./build.sh run      compila, fecha a instância anterior e abre a nova
-#   ./build.sh run -route chapter:c01   abre direto numa tela
+#   ./build.sh run -route chapter:c01   abre direto numa tela (rotas em Navigation.swift)
+#   ./build.sh run -route chapter:c01 -anchor c01-e3   rola até uma seção, exemplo ou exercício
+#   ./build.sh run -appearance light    força a aparência: light, dark, light-hc ou dark-hc
 set -euo pipefail
 cd "$(dirname "$0")"
 

@@ -12,17 +12,19 @@ struct FigureView: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    LabelText(number.map { "Figura \($0)" } ?? "Figura")
-                    if let title {
-                        Text(title)
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(Theme.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+        TitledCard {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                LabelText(number.map { "Figura \($0)" } ?? "Figura")
+                if let title {
+                    Text(title)
+                        .font(Theme.cardTitle)
+                        .foregroundStyle(Theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 10)
                 }
+            }
+        } content: {
+            VStack(alignment: .leading, spacing: 14) {
                 if let image = FigureImage.image(svg, scheme: scheme) {
                     Image(nsImage: image)
                         .resizable()

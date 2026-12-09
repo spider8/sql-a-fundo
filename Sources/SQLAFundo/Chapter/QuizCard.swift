@@ -12,15 +12,16 @@ struct QuizCard: View {
     var body: some View {
         let answer = retrying ? nil : app.progress.quizAnswer(quiz.id)
         let right = answer.map { key in quiz.options.contains { $0.key == key && $0.correct } }
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    LabelText(quiz.label.isEmpty ? "Pergunta" : quiz.label, color: Theme.link)
-                    Spacer()
-                    if let right {
-                        Pill(text: right ? "acertou" : "errou", color: right ? Theme.pass : Theme.fail, symbol: right ? "checkmark" : "xmark")
-                    }
+        TitledCard {
+            HStack(spacing: 10) {
+                LabelText(quiz.label.isEmpty ? "Pergunta" : quiz.label, color: Theme.link)
+                Spacer()
+                if let right {
+                    Pill(text: right ? "acertou" : "errou", color: right ? Theme.pass : Theme.fail, symbol: right ? "checkmark" : "xmark")
                 }
+            }
+        } content: {
+            VStack(alignment: .leading, spacing: 14) {
                 RichTextView(html: quiz.question, size: 15)
                 VStack(spacing: 6) {
                     ForEach(quiz.options, id: \.key) { option in
@@ -37,7 +38,7 @@ struct QuizCard: View {
                     VStack(alignment: .leading, spacing: 8) {
                         if !quiz.why.isEmpty {
                             LabelText("Por quê")
-                            RichTextView(html: quiz.why, size: 14)
+                            RichTextView(html: quiz.why, size: 15)
                         }
                         Button { retrying = true } label: { Label("Responder de novo", systemImage: "arrow.counterclockwise") }
                             .buttonStyle(.glass)
