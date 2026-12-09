@@ -14,7 +14,7 @@ struct ContentView: View {
         } detail: {
             DetailView(route: nav.route)
                 .frame(minWidth: 560, maxWidth: .infinity, maxHeight: .infinity)
-                .overlay(alignment: .top) { DatabaseBanner() }
+                .overlay(alignment: .bottom) { DatabaseBanner() }
         }
         // Aplicado ao split view, e não ao detalhe, o painel vira uma coluna de altura total em
         // vidro, com a sua parte da barra de ferramentas por cima, como no app de referência.
@@ -35,26 +35,27 @@ struct ContentView: View {
         .toolbar {
             if !welcome {
                 ToolbarItemGroup(placement: .navigation) {
-                    Button { nav.goBack() } label: { Image(systemName: "chevron.left") }
+                    Button { nav.goBack() } label: { Label("Voltar", systemImage: "chevron.left") }
                         .disabled(!nav.canGoBack)
-                        .help("Voltar")
-                        .keyboardShortcut("[", modifiers: .command)
-                    Button { nav.goForward() } label: { Image(systemName: "chevron.right") }
+                        .help("Voltar (⌘[)")
+                    Button { nav.goForward() } label: { Label("Avançar", systemImage: "chevron.right") }
                         .disabled(!nav.canGoForward)
-                        .help("Avançar")
-                        .keyboardShortcut("]", modifiers: .command)
+                        .help("Avançar (⌘])")
                 }
                 ToolbarItem(placement: .navigation) {
                     Breadcrumb(route: nav.route)
                 }
                 .sharedBackgroundVisibility(.hidden)
-                // Como no protótipo, o estado do banco fica ao lado do título.
-                ToolbarItem(placement: .navigation) {
-                    DatabaseStatusButton()
-                }
             }
         }
-        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        // Sem `.toolbarBackgroundVisibility(.hidden)`: ele também desliga o efeito de borda da
+        // rolagem, e o texto passava nítido por baixo do caminho na barra. O painel segue de
+        // altura total.
+        .confirmationDialog("Restaurar o banco loja?", isPresented: Bindable(app).confirmingStoreReset) {
+            Button("Restaurar", role: .destructive) { Task { try? await app.db.resetStore() } }
+        } message: {
+            Text("Tudo o que foi gravado com COMMIT no banco loja é descartado e ele volta ao estado original. Seu progresso no guia continua.")
+        }
     }
 
     private var inspectorToggle: some View {
@@ -64,8 +65,7 @@ struct ContentView: View {
                 .foregroundStyle(showInspector ? Theme.link : .primary)
         }
         .labelStyle(.iconOnly)
-        .help(showInspector ? "Esconder o painel" : "Mostrar o painel")
-        .keyboardShortcut("0", modifiers: [.command, .option])
+        .help(showInspector ? "Esconder o painel (⌥⌘0)" : "Mostrar o painel (⌥⌘0)")
     }
 }
 
@@ -94,12 +94,12 @@ private struct Breadcrumb: View {
         HStack(spacing: 6) {
             if let parent = app.section(of: route) {
                 Text(parent).foregroundStyle(Theme.secondary)
-                Image(systemName: "chevron.compact.right").foregroundStyle(Theme.tertiary)
+                Image(systemName: "chevron.compact.right").foregroundStyle(Theme.tertiary).accessibilityHidden(true)
             }
             Text(app.title(of: route)).fontWeight(.semibold)
             if let n = app.catalog.position(of: route) {
                 Text("\(n) de \(app.catalog.sequence.count)")
-                    .foregroundStyle(Theme.tertiary)
+                    .foregroundStyle(Theme.secondary)
                     .monospacedDigit()
                     .padding(.leading, 4)
             }
@@ -110,66 +110,8 @@ private struct Breadcrumb: View {
     }
 }
 
-/// "loja · PostgreSQL 18 · pronto" na barra. Abre um popover com o estado do banco e as ações.
-private struct DatabaseStatusButton: View {
-    @Environment(AppModel.self) private var app
-    @State private var open = false
-    @State private var confirmReset = false
-
-    var body: some View {
-        Button { open.toggle() } label: {
-            HStack(spacing: 7) {
-                Circle().fill(dotColor).frame(width: 7, height: 7)
-                Text("loja").font(.system(size: 12, weight: .semibold, design: .monospaced))
-                Text(app.db.shortStatus).font(.system(size: 12)).foregroundStyle(.secondary).monospacedDigit()
-                if app.db.busy > 0 { ProgressView().controlSize(.mini) }
-            }
-            .padding(.horizontal, 4)
-            .fixedSize()
-        }
-        .help("Banco loja no PostgreSQL embutido")
-        .popover(isPresented: $open, arrowEdge: .bottom) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    Circle().fill(dotColor).frame(width: 8, height: 8)
-                    Text(app.db.statusText).font(.system(size: 13, weight: .semibold))
-                }
-                Text("Exemplos e o editor rodam no banco loja. As correções usam uma cópia nova do banco original a cada verificação.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                ActionBar {
-                    Button("Restaurar o banco…") { confirmReset = true }
-                        .disabled(!app.db.isReady)
-                    Button("Interromper consulta") { app.db.cancelRunning() }
-                        .disabled(app.db.busy == 0)
-                    if case .failed = app.db.status {
-                        Button("Tentar de novo") { Task { await app.db.start() } }
-                    }
-                }
-                .buttonStyle(.glass)
-                .controlSize(.small)
-            }
-            .padding(16)
-            .frame(width: 320)
-        }
-        .confirmationDialog("Restaurar o banco loja?", isPresented: $confirmReset) {
-            Button("Restaurar", role: .destructive) { Task { try? await app.db.resetStore() } }
-        } message: {
-            Text("Tudo o que foi gravado com COMMIT no banco loja é descartado e ele volta ao estado original. Seu progresso no guia continua.")
-        }
-    }
-
-    private var dotColor: Color {
-        switch app.db.status {
-        case .ready: Theme.pass
-        case .starting: Theme.warn
-        case .failed: Theme.fail
-        }
-    }
-}
-
-/// Aviso flutuante enquanto o banco sobe pela primeira vez, ou quando ele falhou.
+/// Aviso flutuante enquanto o banco sobe pela primeira vez, ou quando ele falhou. Fica embaixo,
+/// fora do caminho do título da tela.
 private struct DatabaseBanner: View {
     @Environment(AppModel.self) private var app
 
@@ -180,24 +122,25 @@ private struct DatabaseBanner: View {
         case .starting(let step, let fraction):
             HStack(spacing: 12) {
                 ProgressView(value: fraction).frame(width: 120)
-                Text(step).font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(step).font(.callout).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .glassEffect(.regular, in: .capsule)
-            .padding(.top, 12)
+            .padding(.bottom, 16)
+            .accessibilityElement(children: .combine)
         case .failed(let message):
             VStack(alignment: .leading, spacing: 10) {
                 Label("O PostgreSQL não subiu", systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.headline)
                     .foregroundStyle(Theme.fail)
-                Text(message).font(.system(size: 12)).foregroundStyle(.secondary).textSelection(.enabled)
+                Text(message).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
                 Button("Tentar de novo") { Task { await app.db.start() } }.buttonStyle(.glass)
             }
             .padding(16)
             .frame(maxWidth: 560, alignment: .leading)
             .glassEffect(.regular.tint(Theme.fail.opacity(0.12)), in: .rect(cornerRadius: Theme.cardRadius))
-            .padding(.top, 12)
+            .padding(.bottom, 16)
         }
     }
 }

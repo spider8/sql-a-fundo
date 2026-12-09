@@ -69,7 +69,7 @@ struct ExerciseInspector: View {
             } else if saved.total > 0 {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("\(saved.passed) de \(saved.total) testes na última correção")
-                        .font(.system(size: 12.5))
+                        .font(.system(size: 13))
                         .foregroundStyle(Theme.prose)
                     ProgressView(value: Double(saved.passed), total: Double(max(saved.total, 1)))
                         .tint(Theme.warn)
@@ -136,17 +136,17 @@ struct ExerciseInspector: View {
     private func fact(_ symbol: String, _ text: String, color: Color = Theme.secondary) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: symbol).font(.system(size: 11)).foregroundStyle(color).frame(width: 16)
-            Text(text).font(.system(size: 12.5)).foregroundStyle(Theme.prose).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(.system(size: 13)).foregroundStyle(Theme.prose).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func shortcut(_ keys: String, _ text: String) -> some View {
         HStack(spacing: 10) {
             Text(keys)
-                .font(.system(size: 11.5, weight: .medium, design: .monospaced))
+                .font(.system(size: 12, weight: .medium, design: .monospaced))
                 .foregroundStyle(Theme.text)
                 .frame(width: 44, alignment: .leading)
-            Text(text).font(.system(size: 12.5)).foregroundStyle(Theme.secondary)
+            Text(text).font(.system(size: 13)).foregroundStyle(Theme.secondary)
         }
     }
 }
@@ -162,7 +162,7 @@ private struct ManualSection: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("§\(chapter.num).\(number)")
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundStyle(Theme.tertiary)
+                .foregroundStyle(Theme.secondary)
             Text(plain(section.title))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.text)
@@ -195,7 +195,7 @@ private struct ManualBlocks: View {
                 case .prose(let html):
                     RichTextView(html: html, size: 14)
                 case .heading(_, let text, _):
-                    Text(plain(text)).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Theme.text).padding(.top, 4)
+                    Text(plain(text)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text).padding(.top, 4)
                 case .quote(let html):
                     RichTextView(html: html, size: 14, color: Theme.secondary)
                         .padding(.leading, 10)
@@ -205,22 +205,22 @@ private struct ManualBlocks: View {
                         ForEach(items, id: \.term) { item in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(plain(item.term)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
-                                RichTextView(html: item.html, size: 13.5)
+                                RichTextView(html: item.html, size: 13)
                             }
                         }
                     }
                 case .code(let lang, _, let text):
-                    CodeBlock(code: text, language: lang, size: 11.5)
+                    CodeBlock(code: text, language: lang, size: 12)
                 case .example(let ex):
                     VStack(alignment: .leading, spacing: 5) {
-                        LabelText(ex.title, color: Theme.tertiary)
-                        CodeBlock(code: ex.sql, size: 11.5)
+                        LabelText(ex.title)
+                        CodeBlock(code: ex.sql, size: 12)
                     }
                 case .callout(_, let label, let title, let inner):
                     VStack(alignment: .leading, spacing: 6) {
                         LabelText(label, color: Theme.warn)
                         if !title.isEmpty {
-                            Text(plain(title)).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Theme.text)
+                            Text(plain(title)).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
                         }
                         ManualBlocks(blocks: inner)
                     }

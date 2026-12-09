@@ -18,6 +18,8 @@ final class AppModel {
     let planLab = PlanLab()
     let concurrencyLab = ConcurrencyLab()
     let schemaBrowser = SchemaBrowser()
+    /// Pedido de confirmação para restaurar o banco loja, vindo do menu ou da barra lateral.
+    var confirmingStoreReset = false
     private var sessions: [String: ExerciseSession] = [:]
 
     init() {

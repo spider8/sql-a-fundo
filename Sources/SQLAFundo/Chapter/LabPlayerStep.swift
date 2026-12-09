@@ -27,7 +27,7 @@ struct LabStepRow: View {
             }
             if revealed, !step.note.isEmpty {
                 Text(step.note)
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 13))
                     .foregroundStyle(isCurrent ? Theme.prose : Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, LabTimeline.badgeWidth + LabTimeline.gap)
@@ -39,23 +39,21 @@ struct LabStepRow: View {
 
     private var badge: some View {
         Text("t\(index + 1)")
-            .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+            .font(.system(size: 11, weight: .bold, design: .monospaced))
             .foregroundStyle(isCurrent ? Color.white : (revealed ? Theme.text : Theme.secondary))
             .frame(width: LabTimeline.badgeWidth, height: 22)
-            .background(isCurrent ? Theme.accent : Theme.codeBackground, in: Capsule())
+            .background(isCurrent ? Theme.accent : Theme.track, in: Capsule())
             .padding(.top, 6)
     }
 
     private var cell: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(CodePalette.attributed(step.sql, size: 11.5))
+            Text(CodePalette.attributed(step.sql, size: 12))
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
             if revealed { outcome }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+        .well()
         .overlay(
             RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous)
                 .strokeBorder(isCurrent ? LabTimeline.color(of: step.s).opacity(0.6) : Theme.hairline)
@@ -94,7 +92,7 @@ struct LabStepRow: View {
         if step.observe?.fields.isEmpty == false || !waits.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
-                    LabelText("Estado commitado visto por uma terceira conexão", color: Theme.tertiary)
+                    LabelText("Estado commitado visto por uma terceira conexão")
                     Spacer(minLength: 0)
                     ForEach(waits, id: \.who) { w in
                         Pill(text: "\(w.who) espera \(w.on.joined(separator: ", "))", color: Theme.warn, symbol: "hourglass")
@@ -104,10 +102,7 @@ struct LabStepRow: View {
                     ResultGrid(result: PGResult(fields: o.fields, rows: o.rows, command: o.command ?? ""), maxRows: 20, maxHeight: 220)
                 }
             }
-            .padding(10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.well.opacity(0.6), in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous).strokeBorder(Theme.hairline))
+            .well()
             .transition(.opacity)
         }
     }

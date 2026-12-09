@@ -18,11 +18,11 @@ struct NavSection: Identifiable {
 /// O que a barra lateral lista: as oito partes do guia, os exercícios e o laboratório.
 struct Catalog {
     /// Cores das famílias do protótipo: Fundamentos, Consultas, Por dentro, Laboratório.
-    static let fundamentals = Color(hex: 0xF5A04A)
-    static let queries = Color(hex: 0x4CC9C0)
-    static let internals = Color(hex: 0xBF8CF5)
-    static let lab = Color(hex: 0x4A9CF5)
-    static let exercises = Color(hex: 0x5BC98A)
+    static let fundamentals = Color.adaptive(dark: 0xF5A04A, light: 0xA85A00, darkHC: 0xFFB866, lightHC: 0x7A4000)
+    static let queries = Color.adaptive(dark: 0x4CC9C0, light: 0x0B7A6E, darkHC: 0x7DE0D8, lightHC: 0x075A51)
+    static let internals = Color.adaptive(dark: 0xBF8CF5, light: 0x7B3FC4, darkHC: 0xD4B0FF, lightHC: 0x5B2A99)
+    static let lab = Color.adaptive(dark: 0x4A9CF5, light: 0x1F5FBF, darkHC: 0x8AC0FF, lightHC: 0x124591)
+    static let exercises = Theme.pass
 
     let parts: [NavSection]
     let tools: NavSection
@@ -35,7 +35,7 @@ struct Catalog {
                 title: part.title,
                 color: Self.color(ofPart: index),
                 items: guide.chapters(inPart: index).map {
-                    NavItem(route: .chapter($0.id), title: $0.title, symbol: Self.symbol(ofPart: index))
+                    NavItem(route: .chapter($0.id), title: $0.title, symbol: "\($0.num).circle")
                 }
             )
         }
@@ -57,11 +57,6 @@ struct Catalog {
         case 3, 4, 5: internals
         default: lab
         }
-    }
-
-    static func symbol(ofPart index: Int) -> String {
-        ["square.grid.3x3", "magnifyingglass", "square.stack.3d.up", "gauge.with.dots.needle.67percent",
-         "arrow.left.arrow.right", "cpu", "gearshape.2", "shippingbox"][min(index, 7)]
     }
 
     func item(for route: Route) -> (section: NavSection, item: NavItem)? {

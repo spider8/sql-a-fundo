@@ -25,7 +25,7 @@ struct GuideVerdictBanner: View {
                         .textSelection(.enabled)
                     if exercise.check == .plan, let nodes = verdict.planNodes, !nodes.isEmpty {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            LabelText(verdict.ok ? "Plano" : "Plano obtido", color: Theme.tertiary)
+                            LabelText(verdict.ok ? "Plano" : "Plano obtido")
                             Text(nodes.joined(separator: " → "))
                                 .font(.system(size: 12, design: .monospaced))
                                 .foregroundStyle(Theme.text)
@@ -38,22 +38,20 @@ struct GuideVerdictBanner: View {
                             showExpected.toggle()
                         }
                         .buttonStyle(.link)
-                        .font(.system(size: 12.5))
+                        .font(.system(size: 13))
                     }
                 }
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassEffect(.regular.tint(color.opacity(0.16)), in: .rect(cornerRadius: Theme.innerRadius, style: .continuous))
+            .tinted(color)
 
             if showExpected, canShowExpected, let expected = verdict.expected {
                 VStack(alignment: .leading, spacing: 6) {
                     LabelText(expected.rows.count == 1 ? "Resultado esperado · 1 linha" : "Resultado esperado · \(Numbers.integer(expected.rows.count)) linhas")
                     ResultGrid(result: expected, maxRows: 50, maxHeight: 260)
                 }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+                .well()
                 .transition(.opacity)
             }
         }

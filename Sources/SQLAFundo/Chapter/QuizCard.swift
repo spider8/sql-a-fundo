@@ -37,7 +37,7 @@ struct QuizCard: View {
                     VStack(alignment: .leading, spacing: 8) {
                         if !quiz.why.isEmpty {
                             LabelText("Por quê")
-                            RichTextView(html: quiz.why, size: 14.5)
+                            RichTextView(html: quiz.why, size: 14)
                         }
                         Button { retrying = true } label: { Label("Responder de novo", systemImage: "arrow.counterclockwise") }
                             .buttonStyle(.glass)
@@ -89,7 +89,7 @@ private struct QuizOptionResult: View {
                 if let color {
                     Image(systemName: option.correct ? "checkmark.circle.fill" : "xmark.circle.fill").foregroundStyle(color)
                 } else {
-                    Text(option.key).foregroundStyle(Theme.tertiary)
+                    Text(option.key).foregroundStyle(Theme.secondary)
                 }
             }
             .font(.system(size: 12, weight: .bold, design: .monospaced))
@@ -99,7 +99,7 @@ private struct QuizOptionResult: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if picked {
-                Text("sua resposta").font(.system(size: 11)).foregroundStyle(Theme.tertiary)
+                Text("sua resposta").font(.system(size: 11)).foregroundStyle(Theme.secondary)
             }
         }
         .padding(.horizontal, 12)

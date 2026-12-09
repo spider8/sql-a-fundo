@@ -51,7 +51,7 @@ struct BlockView: View {
             VStack(alignment: .leading, spacing: 6) {
                 let title = caption ?? lang
                 if !title.isEmpty { LabelText(title) }
-                CodeBlock(code: text, language: Self.highlighting(lang), size: 12.5)
+                CodeBlock(code: text, language: Self.highlighting(lang), size: 13)
             }
         case .table(let table):
             GuideTableView(table: table)
@@ -152,7 +152,7 @@ struct GuideTableView: View {
             GridRow {
                 ForEach(Array(table.head.enumerated()), id: \.offset) { _, html in
                     Text(RichText.plain(html).uppercased())
-                        .font(Theme.label(9.5))
+                        .font(Theme.label())
                         .tracking(0.8)
                         .foregroundStyle(Theme.secondary)
                         .modifier(ColumnWidth(wide: wide))

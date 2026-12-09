@@ -26,8 +26,7 @@ struct ExampleCard: View {
                 header(mode: effectiveMode(statements))
                 CodeEditor(text: codeBinding, marks: marks(for: code), fontSize: Self.fontSize, onRun: { execute(explain: false) })
                     .frame(height: Self.editorHeight(code))
-                    .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+                    .editorFrame()
                 actions(edited: code != example.sql, explainable: statements.contains { SQLText.isExplainable($0.text) })
                 if let output {
                     outputView(output)
@@ -126,9 +125,7 @@ struct ExampleCard: View {
                     LabelText("Plano")
                     PlanTreeView(plan: plan)
                 }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+                .well()
             } else if run.error != nil || run.internalError != nil {
                 RunOutputView(run: run, expectError: example.expectError)
             } else {

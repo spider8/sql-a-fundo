@@ -29,12 +29,16 @@ struct ExerciseView: View {
             VSplitView {
                 CodeEditor(text: $session.code, marks: session.marks, revealLine: revealLine) { session.runTests() }
                     .frame(minHeight: 140, idealHeight: 300)
-                    .background(Theme.panel.opacity(0.5))
                 bottomPanel
                     .frame(minHeight: 200, idealHeight: 340)
             }
         }
         .toolbar { actions }
+        .focusedSceneValue(\.exerciseActions, ExerciseActions(
+            test: { session.runTests() },
+            showSolution: requestSolution,
+            reset: session.code == session.exercise.starter ? nil : { confirmReset = true }
+        ))
         .overlay(alignment: .top) {
             if session.justSolved {
                 SolvedToast().padding(.top, 12).transition(.move(edge: .top).combined(with: .opacity))
@@ -83,7 +87,6 @@ struct ExerciseView: View {
             }
             .buttonStyle(.glassProminent)
             .tint(Theme.accent)
-            .keyboardShortcut(.return, modifiers: .command)
             .disabled(!app.db.isReady)
             .help(app.db.isReady ? "Rodar todos os testes (⌘↩)" : "O PostgreSQL ainda está iniciando")
         }
@@ -236,7 +239,7 @@ private struct BriefPane: View {
 
     private func columns(_ cols: [String], ordered: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            LabelText("Colunas do resultado", color: Theme.tertiary)
+            LabelText("Colunas do resultado")
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(cols, id: \.self) { c in
@@ -248,8 +251,8 @@ private struct BriefPane: View {
                             .background(Theme.inlineCode, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     }
                     Text(ordered ? "nesta ordem; a ordem das linhas também conta" : "nesta ordem; a ordem das linhas não importa")
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(Theme.tertiary)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.secondary)
                         .padding(.leading, 4)
                 }
             }
@@ -277,7 +280,7 @@ private struct BriefPane: View {
                         Label(shown == 0 ? "Mostrar uma dica" : "Mais uma dica", systemImage: "lightbulb")
                     }
                     .buttonStyle(.glass)
-                    Text("\(shown + 1) de \(hints.count)").font(.system(size: 11)).foregroundStyle(Theme.tertiary)
+                    Text("\(shown + 1) de \(hints.count)").font(.system(size: 11)).foregroundStyle(Theme.secondary)
                 } else {
                     if !hints.isEmpty {
                         Text("Essas são todas as dicas.").font(.system(size: 12)).foregroundStyle(Theme.secondary)
@@ -310,7 +313,7 @@ private struct SolvedBar: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Todos os \(session.total) testes passaram.").font(.system(size: 13, weight: .semibold))
                     Text(session.nextExercise.map { "Próxima parada: \($0.title)." } ?? "Era o último exercício da trilha.")
-                        .font(.system(size: 11.5))
+                        .font(.system(size: 12))
                         .foregroundStyle(Theme.secondary)
                 }
             }

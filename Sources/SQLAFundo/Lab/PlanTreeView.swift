@@ -33,11 +33,11 @@ struct PlanTreeView: View {
 
     private var header: some View {
         HStack(spacing: PlanColumns.spacing) {
-            LabelText("Nó", color: Theme.tertiary)
+            LabelText("Nó")
                 .frame(maxWidth: .infinity, alignment: .leading)
-            LabelText("Linhas est. → reais", color: Theme.tertiary)
+            LabelText("Linhas est. → reais")
                 .frame(width: PlanColumns.rows, alignment: .trailing)
-            LabelText("Tempo acumulado", color: Theme.tertiary)
+            LabelText("Tempo acumulado")
                 .frame(width: PlanColumns.bar + PlanColumns.time + 8, alignment: .trailing)
         }
         .padding(.bottom, 7)
@@ -106,7 +106,7 @@ private struct PlanRow: View {
             }
             .frame(height: 27)
             .padding(.horizontal, 6)
-            .background(hovered ? Color.white.opacity(0.04) : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(hovered ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             .help(helpText)
             if expanded {
                 PlanNodeDetails(node: node)
@@ -123,15 +123,15 @@ private struct PlanRow: View {
     private var name: some View {
         HStack(spacing: 7) {
             Image(systemName: "chevron.right")
-                .font(.system(size: 8, weight: .bold))
-                .foregroundStyle(Theme.tertiary)
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(Theme.secondary)
                 .rotationEffect(.degrees(expanded ? 90 : 0))
                 .frame(width: 8)
             RoundedRectangle(cornerRadius: 2, style: .continuous)
                 .fill(color)
                 .frame(width: 8, height: 8)
             Text(node.displayName)
-                .font(.system(size: 12.5, weight: .bold))
+                .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(Theme.text)
                 .lineLimit(1)
                 .layoutPriority(1)
@@ -142,7 +142,7 @@ private struct PlanRow: View {
                     .help("O nó rodou \(Numbers.integer(Int(loops))) vezes; linhas e tempo somam todas elas")
             }
             Text(node.subtitle)
-                .font(.system(size: 10.5, design: .monospaced))
+                .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(Theme.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -155,14 +155,14 @@ private struct PlanRow: View {
         let warn = node.estimateIsOff
         return HStack(spacing: 4) {
             if node.neverExecuted {
-                Text("não rodou").foregroundStyle(Theme.tertiary)
+                Text("não rodou").foregroundStyle(Theme.secondary)
             } else {
-                Text(estimate.map { PlanFormat.rows($0) } ?? "—").foregroundStyle(Theme.tertiary)
+                Text(estimate.map { PlanFormat.rows($0) } ?? "—").foregroundStyle(Theme.secondary)
                 Text("→").foregroundStyle(Theme.tertiary)
                 Text(node.actualRows.map { PlanFormat.rows($0) } ?? "—").foregroundStyle(warn ? Theme.warn : Theme.text)
                 if warn {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 9))
+                        .font(.system(size: 10))
                         .foregroundStyle(Theme.warn)
                 }
             }
@@ -195,7 +195,7 @@ private struct TimeBar: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.07))
+                Capsule().fill(Theme.track)
                 Capsule()
                     .fill(color.opacity(exclusive == nil ? 0.9 : 0.35))
                     .frame(width: max(total > 0 ? 2 : 0, geo.size.width * total))
@@ -233,9 +233,7 @@ private struct PlanNodeDetails: View {
                 line(d.label, d.value)
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .well()
         .textSelection(.enabled)
     }
 
@@ -248,7 +246,7 @@ private struct PlanNodeDetails: View {
         GridRow {
             Text(label)
                 .font(.system(size: 11))
-                .foregroundStyle(Theme.tertiary)
+                .foregroundStyle(Theme.secondary)
                 .gridColumnAlignment(.trailing)
             Text(value)
                 .font(.system(size: 11, design: .monospaced))
@@ -281,9 +279,9 @@ struct PlanStats: View {
 
     private func stat(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            LabelText(title, color: Theme.tertiary)
+            LabelText(title)
             Text(value)
-                .font(.system(size: 13.5, weight: .bold))
+                .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(Theme.text)
                 .lineLimit(1)
         }

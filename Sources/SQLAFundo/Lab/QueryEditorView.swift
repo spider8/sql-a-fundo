@@ -18,7 +18,6 @@ struct QueryEditorView: View {
         VSplitView {
             CodeEditor(text: text, marks: marks, revealLine: revealLine, onRun: execute)
                 .frame(minHeight: 140, idealHeight: 280)
-                .background(Theme.panel.opacity(0.5))
             VStack(spacing: 0) {
                 controls
                 Divider().overlay(Theme.hairline)
@@ -116,7 +115,7 @@ struct QueryEditorView: View {
         if let plan = run.plan {
             if let sql = run.planSQL, run.statements.count > 1 {
                 HStack(spacing: 6) {
-                    LabelText("Plano de", color: Theme.tertiary)
+                    LabelText("Plano de")
                     Text(SQLText.leadingWords(sql, count: 6))
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundStyle(Theme.secondary)
@@ -124,8 +123,7 @@ struct QueryEditorView: View {
                 }
             }
             PlanTreeView(plan: plan)
-                .padding(12)
-                .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+                .well(padding: 12)
         } else if let e = run.planError {
             ErrorBox(title: "Não deu para medir o plano", message: e)
         }
@@ -182,7 +180,7 @@ struct QueryEditorInspector: View {
                         }
                     }
                     Text("Clique num nome para colocá-lo no fim do editor; o menu de contexto copia.")
-                        .font(.system(size: 11.5))
+                        .font(.system(size: 12))
                         .foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -211,14 +209,14 @@ struct QueryEditorInspector: View {
                                 .foregroundStyle(Theme.text)
                             if !column.key.isEmpty {
                                 Text(column.key)
-                                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
                                     .foregroundStyle(column.key.hasPrefix("PK") ? Theme.warn : Theme.link)
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 6)
                             Text(column.type)
-                                .font(.system(size: 10.5, design: .monospaced))
-                                .foregroundStyle(Theme.tertiary)
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundStyle(Theme.secondary)
                                 .lineLimit(1)
                         }
                     }
@@ -232,12 +230,12 @@ struct QueryEditorInspector: View {
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.secondary)
                     Text(table.name)
-                        .font(.system(size: 12.5, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 13, weight: .semibold, design: .monospaced))
                         .foregroundStyle(Theme.text)
                     Spacer(minLength: 6)
                     Text(table.rows == 1 ? "1 linha" : "\(Numbers.integer(table.rows)) linhas")
                         .font(.system(size: 11))
-                        .foregroundStyle(Theme.tertiary)
+                        .foregroundStyle(Theme.secondary)
                 }
             }
         }
@@ -258,7 +256,7 @@ struct QueryEditorInspector: View {
             }
             Button("Limpar histórico") { app.queryEditor.clearHistory() }
                 .buttonStyle(.borderless)
-                .font(.system(size: 11.5))
+                .font(.system(size: 12))
         }
     }
 
@@ -290,7 +288,7 @@ private struct NameButton<Label: View>: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 4)
                 .contentShape(Rectangle())
-                .background(hovered ? Color.white.opacity(0.06) : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .background(hovered ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
@@ -318,7 +316,7 @@ private struct HistoryRow: View {
                     .foregroundStyle(entry.ok ? Theme.pass : Theme.fail)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.firstLine)
-                        .font(.system(size: 11.5, design: .monospaced))
+                        .font(.system(size: 12, design: .monospaced))
                         .foregroundStyle(Theme.text)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -327,15 +325,15 @@ private struct HistoryRow: View {
                         Text(entry.summary).lineLimit(1)
                         if entry.explained { Text("· plano") }
                     }
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(Theme.tertiary)
+                    .font(.system(size: 11))
+                    .foregroundStyle(Theme.secondary)
                 }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 5)
             .contentShape(Rectangle())
-            .background(hovered ? Color.white.opacity(0.06) : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(hovered ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }

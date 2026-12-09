@@ -63,7 +63,7 @@ struct LabPlayerView: View {
         let current = position - 1
         return VStack(alignment: .leading, spacing: 14) {
             Text("Gravado \(rec.server.map { "em PostgreSQL \($0)" } ?? "num PostgreSQL real") com \(rec.sessions.count) sessões simultâneas. Avance passo a passo: cada comando roda na sessão da sua coluna.")
-                .font(.system(size: 12.5))
+                .font(.system(size: 13))
                 .foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             controls(count: count)
@@ -124,7 +124,7 @@ struct LabPlayerView: View {
             )
             .accessibilityLabel("Passo da gravação")
             Text(position == 0 ? "\(count) passos" : "t\(position) de t\(count)")
-                .font(.system(size: 11.5, weight: .medium, design: .monospaced))
+                .font(.system(size: 12, weight: .medium, design: .monospaced))
                 .monospacedDigit()
                 .foregroundStyle(Theme.secondary)
                 .frame(minWidth: 74, alignment: .trailing)
@@ -132,7 +132,8 @@ struct LabPlayerView: View {
         .controlSize(.small)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .glassEffect(.regular, in: .capsule)
+        .background(Theme.fill, in: .capsule)
+        .overlay(Capsule().strokeBorder(Theme.hairline))
     }
 
     private func go(to step: Int) {

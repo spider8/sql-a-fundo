@@ -35,18 +35,10 @@ final class DatabaseService {
 
     var isReady: Bool { status == .ready }
 
-    /// A palavra da cápsula na barra.
-    var shortStatus: String {
-        switch status {
-        case .starting(_, let fraction): fraction > 0 ? "iniciando \(Int(fraction * 100))%" : "iniciando"
-        case .ready: "pronto"
-        case .failed: "indisponível"
-        }
-    }
-
+    /// A linha de estado no topo da barra lateral.
     var statusText: String {
         switch status {
-        case .starting(let step, _): step
+        case .starting(_, let fraction): fraction > 0 ? "Iniciando… \(Int(fraction * 100)) %" : "Iniciando…"
         case .ready: "PostgreSQL \(version) · pronto"
         case .failed: "PostgreSQL indisponível"
         }

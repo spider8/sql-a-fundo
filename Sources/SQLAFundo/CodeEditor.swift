@@ -11,7 +11,7 @@ enum CodePalette {
         case .function: NSColor(TokenPalette.identifier)
         case .string: NSColor(TokenPalette.string)
         case .number: NSColor(TokenPalette.number)
-        case .comment: NSColor(Theme.tertiary)
+        case .comment: NSColor(Theme.secondary)
         case .op: NSColor(TokenPalette.op)
         case .punctuation: NSColor(TokenPalette.punctuation)
         case .identifier: NSColor(Theme.text)
@@ -76,7 +76,10 @@ struct CodeEditor: NSViewRepresentable {
         // de números escapa do editor e sobe até a barra da janela.
         scroll.clipsToBounds = true
         scroll.automaticallyAdjustsContentInsets = false
-        scroll.drawsBackground = false
+        // O mesmo fundo opaco da margem de números: com rolagem horizontal o texto é desenhado
+        // também por baixo dela.
+        scroll.drawsBackground = true
+        scroll.backgroundColor = NSColor(Theme.well)
         scroll.hasVerticalScroller = true
         scroll.hasHorizontalScroller = true
         scroll.autohidesScrollers = true
@@ -108,6 +111,7 @@ struct CodeEditor: NSViewRepresentable {
         editor.typingAttributes = [.font: CodePalette.font(fontSize), .foregroundColor: CodePalette.text]
         editor.delegate = context.coordinator
         editor.onRun = { [weak coordinator = context.coordinator] in coordinator?.parent.onRun?() }
+        editor.onAppearanceChange = { [weak coordinator = context.coordinator] in coordinator?.paintLines() }
         scroll.documentView = editor
 
         context.coordinator.textView = editor
@@ -189,13 +193,16 @@ struct CodeEditor: NSViewRepresentable {
             guard let tv = textView, let lm = tv.layoutManager else { return }
             let ns = tv.string as NSString
             lm.removeTemporaryAttribute(.backgroundColor, forCharacterRange: NSRange(location: 0, length: ns.length))
-            for mark in parent.marks {
-                if let r = ns.rangeOfLine(mark.line) {
-                    lm.addTemporaryAttribute(.backgroundColor, value: NSColor(Theme.fail).withAlphaComponent(0.16), forCharacterRange: r)
+            // `withAlphaComponent` fixa a cor na aparência do momento: a troca de aparência repinta.
+            tv.effectiveAppearance.performAsCurrentDrawingAppearance {
+                for mark in parent.marks {
+                    if let r = ns.rangeOfLine(mark.line) {
+                        lm.addTemporaryAttribute(.backgroundColor, value: NSColor(Theme.fail).withAlphaComponent(0.16), forCharacterRange: r)
+                    }
                 }
-            }
-            if let line = parent.focusLine, let r = ns.rangeOfLine(line) {
-                lm.addTemporaryAttribute(.backgroundColor, value: NSColor(Theme.link).withAlphaComponent(0.18), forCharacterRange: r)
+                if let line = parent.focusLine, let r = ns.rangeOfLine(line) {
+                    lm.addTemporaryAttribute(.backgroundColor, value: NSColor(Theme.link).withAlphaComponent(0.18), forCharacterRange: r)
+                }
             }
             ruler?.marks = Dictionary(parent.marks.map { ($0.line, $0.message) }, uniquingKeysWith: { a, _ in a })
             ruler?.focusLine = parent.focusLine
@@ -235,6 +242,12 @@ extension NSString {
 final class EditorTextView: NSTextView {
     private let indent = "  "
     var onRun: (() -> Void)?
+    var onAppearanceChange: (() -> Void)?
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        onAppearanceChange?()
+    }
 
     override func insertTab(_ sender: Any?) {
         if selectedRange().length > 0 { shiftLines(by: 1) } else { insertText(indent, replacementRange: selectedRange()) }
@@ -371,9 +384,14 @@ final class LineNumberRuler: NSRulerView {
 
     @objc private func redraw() { needsDisplay = true }
 
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
     override func drawHashMarksAndLabels(in rect: NSRect) {
         guard let tv = textView, let lm = tv.layoutManager, let tc = tv.textContainer else { return }
-        NSColor(Theme.panel).setFill()
+        NSColor(Theme.well).setFill()
         bounds.fill()
 
         let ns = tv.string as NSString

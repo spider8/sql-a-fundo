@@ -222,11 +222,11 @@ private struct TestRow: View {
                         .frame(width: 190, alignment: .leading)
                     Text(outcome.map { Numbers.ms($0.ms) } ?? "")
                         .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(Theme.tertiary)
+                        .foregroundStyle(Theme.secondary)
                         .frame(width: 58, alignment: .trailing)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Theme.tertiary)
+                        .foregroundStyle(Theme.secondary)
                         .rotationEffect(.degrees(expanded ? 90 : 0))
                 }
                 .padding(.horizontal, 16)
@@ -247,8 +247,8 @@ private struct TestRow: View {
 
     private func column(_ title: String, _ value: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title.uppercased()).font(Theme.label(8)).tracking(0.8).foregroundStyle(Theme.tertiary)
-            Text(value).font(.system(size: 11.5, design: .monospaced)).foregroundStyle(color).lineLimit(1).truncationMode(.tail)
+            Text(title.uppercased()).font(Theme.label()).tracking(0.8).foregroundStyle(Theme.secondary)
+            Text(value).font(.system(size: 12, design: .monospaced)).foregroundStyle(color).lineLimit(1).truncationMode(.tail)
         }
         .help(value)
     }
@@ -259,9 +259,9 @@ private struct TestRow: View {
             else if r.why == .timeout { Image(systemName: "clock").foregroundStyle(Theme.fail) }
             else { Image(systemName: "xmark").foregroundStyle(Theme.fail) }
         } else if running {
-            Image(systemName: "circle.dotted").foregroundStyle(Theme.tertiary)
+            Image(systemName: "circle.dotted").foregroundStyle(Theme.secondary)
         } else {
-            Image(systemName: "circle").foregroundStyle(Theme.tertiary)
+            Image(systemName: "circle").foregroundStyle(Theme.secondary)
         }
     }
 
@@ -368,7 +368,7 @@ private struct TestDetail: View {
             }
             if let r = outcome, !r.passed, !r.reason.isEmpty, r.why != .error {
                 Text(r.reason)
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 13))
                     .foregroundStyle(Theme.fail)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -382,7 +382,7 @@ private struct TestDetail: View {
             case .stmts:
                 let max = test.max ?? 1
                 Text("O enunciado pede \(max == 1 ? "um único comando" : "no máximo \(max) comandos"). Comentários e linhas vazias não contam.")
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 13))
                     .foregroundStyle(Theme.secondary)
             }
             HStack(spacing: 8) {
@@ -459,12 +459,12 @@ private struct TestDetail: View {
         HStack(alignment: .top, spacing: 10) {
             well("Esperado") {
                 Text(test.expect == "ok" ? "o banco aceita" : "o banco recusa com \(TestText.stateName(test.expect ?? ""))")
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 13))
             }
             if let code = outcome?.probeCode {
                 well("Obtido") {
                     Text(code == "ok" ? "aceitou" : "recusou com \(TestText.stateName(code)): \(outcome?.probeMessage ?? "")")
-                        .font(.system(size: 12.5))
+                        .font(.system(size: 13))
                         .foregroundStyle(outcome?.passed == true ? Theme.text : Theme.fail)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -475,14 +475,14 @@ private struct TestDetail: View {
     @ViewBuilder private var planDetail: some View {
         field("Consulta analisada com EXPLAIN") {
             if test.target == "$last" {
-                Text("a última consulta do seu código").font(.system(size: 12.5)).foregroundStyle(Theme.secondary)
+                Text("a última consulta do seu código").font(.system(size: 13)).foregroundStyle(Theme.secondary)
             } else if let target = test.target {
                 CodeBlock(code: target)
             }
         }
         field("Esperado") {
             Text((test.hasText ?? test.has.joined(separator: ", ")) + (test.notText.map { "; sem \($0)" } ?? ""))
-                .font(.system(size: 12.5))
+                .font(.system(size: 13))
         }
         if let plan = outcome?.plan {
             well("Plano obtido") {
@@ -493,19 +493,17 @@ private struct TestDetail: View {
 
     private func field<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            LabelText(title, color: Theme.tertiary)
+            LabelText(title)
             content()
         }
     }
 
     private func well<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            LabelText(title, color: Theme.tertiary)
+            LabelText(title)
             content()
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+        .well()
     }
 
     private func legend(_ color: Color, _ text: String) -> some View {
@@ -533,14 +531,14 @@ private struct PlanLines: View {
                 let good = !bad && has.contains { line.range(of: $0, options: .regularExpression) != nil }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Image(systemName: bad ? "xmark" : good ? "checkmark" : "arrow.turn.down.right")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(bad ? Theme.fail : good ? Theme.pass : Theme.tertiary)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(bad ? Theme.fail : good ? Theme.pass : Theme.secondary)
                         .frame(width: 12)
                     Text(item.node.displayName)
                         .font(.system(size: 12, weight: .medium, design: .monospaced))
                         .foregroundStyle(bad ? Theme.fail : good ? Theme.pass : Theme.text)
                     if !item.node.subtitle.isEmpty, item.node.relation != nil || item.node.indexName != nil {
-                        Text(item.node.subtitle).font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Theme.secondary)
+                        Text(item.node.subtitle).font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.secondary)
                     }
                     ForEach(conditions(item.node), id: \.self) { tag in
                         Text(tag)

@@ -74,7 +74,7 @@ struct TryItView: View {
             ErrorBox(title: "Não deu para executar", message: failure)
         } else if let run = session.tryResult {
             if run.statements.isEmpty, run.internalError == nil {
-                Text("O editor está vazio.").font(.system(size: 12)).foregroundStyle(Theme.tertiary)
+                Text("O editor está vazio.").font(.system(size: 12)).foregroundStyle(Theme.secondary)
             } else {
                 RunOutputView(run: run, maxHeight: 280)
                 if let plan = run.plan {
@@ -83,19 +83,19 @@ struct TryItView: View {
                             LabelText("Plano da última consulta")
                             Spacer()
                             if let t = plan.executionTime {
-                                Text("execução \(Numbers.ms(t))").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.tertiary)
+                                Text("execução \(Numbers.ms(t))").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.secondary)
                             }
                         }
                         PlanTreeView(plan: plan)
                     }
                 } else if let error = run.planError, session.tryPlan {
-                    Text("Sem plano: \(error)").font(.system(size: 12)).foregroundStyle(Theme.tertiary)
+                    Text("Sem plano: \(error)").font(.system(size: 12)).foregroundStyle(Theme.secondary)
                 }
             }
         } else {
             Text(app.db.isReady ? "Aperte Experimentar para ver a saída do seu código." : "O PostgreSQL ainda está iniciando.")
                 .font(.system(size: 12))
-                .foregroundStyle(Theme.tertiary)
+                .foregroundStyle(Theme.secondary)
         }
     }
 }

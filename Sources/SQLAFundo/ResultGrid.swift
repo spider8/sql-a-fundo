@@ -42,7 +42,7 @@ struct ResultGrid: View {
                                         .padding(.vertical, 3)
                                 }
                             }
-                            .background(rowTint[r] ?? (r.isMultiple(of: 2) ? Color.clear : Color.white.opacity(0.025)))
+                            .background(rowTint[r] ?? (r.isMultiple(of: 2) ? Color.clear : Theme.stripe))
                         }
                     }
                     .textSelection(.enabled)
@@ -54,7 +54,7 @@ struct ResultGrid: View {
                 if hidden > 0 {
                     Text("mais \(Numbers.integer(hidden)) linha\(hidden == 1 ? "" : "s") não mostrada\(hidden == 1 ? "" : "s")")
                         .font(.system(size: 11))
-                        .foregroundStyle(Theme.tertiary)
+                        .foregroundStyle(Theme.secondary)
                 }
             }
         }
@@ -78,7 +78,7 @@ struct ResultGrid: View {
             Text("NULL")
                 .font(.system(size: 11, design: .monospaced))
                 .italic()
-                .foregroundStyle(Theme.tertiary)
+                .foregroundStyle(Theme.secondary)
         }
     }
 }
@@ -102,9 +102,7 @@ struct RunOutputView: View {
                         LabelText(label(for: st))
                         ResultGrid(result: r, total: st.total, maxHeight: maxHeight)
                     }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+                    .well()
                 }
             }
             if let e = run.error {
@@ -114,7 +112,7 @@ struct RunOutputView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(run.notices.enumerated()), id: \.offset) { _, n in
                         Text(n.trimmingCharacters(in: .whitespacesAndNewlines))
-                            .font(.system(size: 11.5, design: .monospaced))
+                            .font(.system(size: 12, design: .monospaced))
                             .foregroundStyle(Theme.warn)
                             .textSelection(.enabled)
                     }
@@ -163,7 +161,7 @@ struct RunStats: View {
 
     private func stat(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            LabelText(title, color: Theme.tertiary)
+            LabelText(title)
             Text(value).font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.text).lineLimit(1)
         }
     }
@@ -200,13 +198,13 @@ struct ErrorBox: View {
                 Image(systemName: expected ? "checkmark.circle" : "xmark.octagon.fill").foregroundStyle(color)
                 Text(title ?? (expected ? "Erro esperado" : "Erro")).font(.system(size: 12, weight: .semibold)).foregroundStyle(color)
                 if let code { Text(code).font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.secondary) }
-                if let statement { Text("em \(statement)").font(.system(size: 11)).foregroundStyle(Theme.tertiary).lineLimit(1) }
+                if let statement { Text("em \(statement)").font(.system(size: 11)).foregroundStyle(Theme.secondary).lineLimit(1) }
             }
             Text(message).font(.system(size: 12, design: .monospaced)).foregroundStyle(Theme.text)
-            if let detail { Text(detail).font(.system(size: 11.5)).foregroundStyle(Theme.secondary) }
-            if let hint { Text("Dica: " + hint).font(.system(size: 11.5)).foregroundStyle(Theme.secondary) }
+            if let detail { Text(detail).font(.system(size: 12)).foregroundStyle(Theme.secondary) }
+            if let hint { Text("Dica: " + hint).font(.system(size: 12)).foregroundStyle(Theme.secondary) }
             if expected {
-                Text("Este exemplo existe para mostrar exatamente esta falha.").font(.system(size: 11.5)).foregroundStyle(Theme.secondary)
+                Text("Este exemplo existe para mostrar exatamente esta falha.").font(.system(size: 12)).foregroundStyle(Theme.secondary)
             }
         }
         .textSelection(.enabled)

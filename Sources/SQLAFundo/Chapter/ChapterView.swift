@@ -42,7 +42,7 @@ struct ChapterView: View {
                 .padding(.bottom, 64)
                 .frame(maxWidth: .infinity)
             }
-            .clipped()
+            .scrollEdgeEffectStyle(.hard, for: .top)
             .onScrollTargetVisibilityChange(idType: String.self) { visible in
                 ReadingPosition.shared.update(chapter: chapter.id, section: ReaderRow.topSection(of: visible, in: rows))
             }
@@ -169,7 +169,7 @@ private struct ChapterHeader: View {
                 .font(Theme.pageTitle)
                 .foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
-            RichTextView(blocks: BlockCache.rich(chapter.lede), size: 17, color: Color(hex: 0xB4B4B9))
+            RichTextView(blocks: BlockCache.rich(chapter.lede), size: 17, color: Theme.secondary)
             Text(chapter.summary)
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.secondary)
@@ -268,7 +268,7 @@ struct ChapterInspector: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(chapter.num).\(i + 1)")
                             .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(on ? color : Theme.tertiary)
+                            .foregroundStyle(on ? color : Theme.secondary)
                             .frame(minWidth: 34, alignment: .leading)
                         Text(section.title)
                             .font(.system(size: 13, weight: on ? .semibold : .regular))
@@ -307,12 +307,12 @@ struct ChapterInspector: View {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Image(systemName: done ? "checkmark.circle.fill" : "circle")
                                 .font(.system(size: 11))
-                                .foregroundStyle(done ? Theme.pass : Theme.tertiary)
+                                .foregroundStyle(done ? Theme.pass : Theme.secondary)
                             Text(ex.num)
                                 .font(.system(size: 11, design: .monospaced))
                                 .foregroundStyle(Theme.secondary)
                             Text(ex.title)
-                                .font(.system(size: 12.5))
+                                .font(.system(size: 13))
                                 .foregroundStyle(Theme.prose)
                                 .lineLimit(1)
                         }
@@ -356,12 +356,12 @@ struct ChapterInspector: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.warn)
             Text("As tabelas próprias deste capítulo não foram criadas; exemplos e exercícios que dependem delas vão dar erro.")
-                .font(.system(size: 11.5))
+                .font(.system(size: 12))
                 .foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(failure)
                 .font(.system(size: 11, design: .monospaced))
-                .foregroundStyle(Theme.tertiary)
+                .foregroundStyle(Theme.secondary)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }

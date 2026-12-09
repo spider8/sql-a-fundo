@@ -88,9 +88,7 @@ struct GuideExerciseCard: View {
         let lines = code.reduce(1) { $1 == "\n" ? $0 + 1 : $0 }
         return CodeEditor(text: codeBinding, marks: marks, revealLine: revealLine, onRun: primaryAction)
             .frame(height: CGFloat(min(max(lines + 1, 4), 18)) * 16 + 20)
-            .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
-            .clipShape(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous).strokeBorder(Theme.hairline))
+            .editorFrame()
     }
 
     private var actions: some View {
@@ -297,7 +295,7 @@ private struct LevelDots: View {
     var body: some View {
         HStack(spacing: 3) {
             ForEach(1...3, id: \.self) { k in
-                Circle().fill(k <= level ? color : Theme.codeBackground).frame(width: 6, height: 6)
+                Circle().fill(k <= level ? color : Theme.track).frame(width: 6, height: 6)
             }
         }
         .help("Dificuldade \(level) de 3")

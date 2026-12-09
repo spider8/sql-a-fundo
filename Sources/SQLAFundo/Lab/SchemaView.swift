@@ -54,7 +54,6 @@ final class SchemaBrowser {
     private(set) var error: PGError?
     private(set) var loadingSample = false
     @ObservationIgnored private var generation = -1
-    @ObservationIgnored private var diagramCache: NSImage??
 
     /// Lê contagens e tamanhos de todas as tabelas; se o banco foi restaurado, esquece o resto.
     func load(_ db: DatabaseService, tables: [String]) async {
@@ -146,14 +145,6 @@ final class SchemaBrowser {
         samples[table] = nil
     }
 
-    /// O diagrama ER do banco, desenhado uma vez a partir do SVG.
-    func diagram(_ svg: String) -> NSImage? {
-        if let cached = diagramCache { return cached }
-        let image = NSImage(data: Data(svg.utf8))
-        diagramCache = .some(image)
-        return image
-    }
-
     static func size(_ bytes: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .binary)
     }
@@ -166,6 +157,7 @@ final class SchemaBrowser {
 /// "Esquema da loja": as tabelas com o detalhe da selecionada, ou o diagrama ER.
 struct SchemaView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         @Bindable var browser = app.schemaBrowser
@@ -201,7 +193,7 @@ struct SchemaView: View {
                     Card {
                         VStack(alignment: .leading, spacing: 12) {
                             LabelText("Diagrama entidade-relacionamento")
-                            if let image = browser.diagram(app.info.er) {
+                            if let image = FigureImage.image(app.info.er, scheme: scheme) {
                                 Image(nsImage: image)
                                     .resizable()
                                     .interpolation(.high)
@@ -212,8 +204,8 @@ struct SchemaView: View {
                                 Text("Não foi possível desenhar o diagrama.").foregroundStyle(.secondary)
                             }
                             Text("As setas saem da chave estrangeira e apontam para a tabela referenciada.")
-                                .font(.system(size: 11.5))
-                                .foregroundStyle(Theme.tertiary)
+                                .font(.system(size: 12))
+                                .foregroundStyle(Theme.secondary)
                         }
                     }
                 }
@@ -223,7 +215,6 @@ struct SchemaView: View {
             .frame(maxWidth: 1100, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .clipped()
         .task(id: "\(app.db.generation)-\(app.db.isReady)") {
             await browser.load(app.db, tables: app.info.storeTables.map(\.name))
         }
@@ -250,10 +241,10 @@ private struct SchemaTableList: View {
                         HStack(spacing: 10) {
                             Image(systemName: "tablecells")
                                 .font(.system(size: 12))
-                                .foregroundStyle(selected ? Theme.link : Theme.tertiary)
+                                .foregroundStyle(selected ? Theme.link : Theme.secondary)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(table.name)
-                                    .font(.system(size: 12.5, weight: .semibold, design: .monospaced))
+                                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
                                     .foregroundStyle(Theme.text)
                                 Text("\(Numbers.integer(stats?.rows ?? table.rows)) linhas · \(table.columns.count) colunas")
                                     .font(.system(size: 11))
@@ -263,15 +254,15 @@ private struct SchemaTableList: View {
                             Spacer(minLength: 4)
                             if let stats {
                                 Text(SchemaBrowser.size(stats.bytes))
-                                    .font(.system(size: 10.5))
-                                    .foregroundStyle(Theme.tertiary)
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(Theme.secondary)
                                     .monospacedDigit()
                             }
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(selected ? Theme.accent.opacity(0.18) : .clear,
+                        .background(selected ? Theme.selection : .clear,
                                     in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
                         .contentShape(Rectangle())
                     }
@@ -321,7 +312,7 @@ private struct SchemaTableDetail: View {
                             Spacer()
                             Button("Esconder") { browser.hideSample(table.name) }
                                 .buttonStyle(.link)
-                                .font(.system(size: 11.5))
+                                .font(.system(size: 12))
                         }
                         ResultGrid(result: sample, total: sample.rows.count, maxRows: 100, maxHeight: 340)
                     }
@@ -348,16 +339,14 @@ private struct SchemaTableDetail: View {
                                     Spacer()
                                     Text(SchemaBrowser.size(index.bytes))
                                         .font(.system(size: 11))
-                                        .foregroundStyle(Theme.tertiary)
+                                        .foregroundStyle(Theme.secondary)
                                         .monospacedDigit()
                                 }
                                 Text(CodePalette.attributed(index.definition, size: 11))
                                     .textSelection(.enabled)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+                            .well()
                         }
                     }
                 }
@@ -408,16 +397,16 @@ private struct SchemaTableDetail: View {
                         .font(.system(size: 12))
                         .foregroundStyle(column.notNull ? Theme.secondary : Theme.warn)
                     Text(keys[column.name].flatMap { $0.isEmpty ? nil : $0 } ?? "")
-                        .font(.system(size: 11.5))
+                        .font(.system(size: 12))
                         .foregroundStyle(Theme.link)
                     Text(column.defaultValue ?? "")
-                        .font(.system(size: 11.5, design: .monospaced))
+                        .font(.system(size: 12, design: .monospaced))
                         .foregroundStyle(Theme.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 .padding(.vertical, 4)
-                .background(i.isMultiple(of: 2) ? Color.clear : Color.white.opacity(0.025))
+                .background(i.isMultiple(of: 2) ? Color.clear : Theme.stripe)
             }
         }
         .textSelection(.enabled)
@@ -426,26 +415,24 @@ private struct SchemaTableDetail: View {
     private func constraint(_ c: SchemaBrowser.Constraint) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(Self.kindName(c.kind))
-                .font(Theme.label(9.5))
+                .font(Theme.label())
                 .tracking(0.8)
                 .foregroundStyle(Self.kindColor(c.kind))
                 .frame(width: 58, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
                 Text(c.from.map { "\($0) · \(c.name)" } ?? c.name)
-                    .font(.system(size: 11.5, design: .monospaced))
+                    .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(.secondary)
-                Text(CodePalette.attributed(c.definition, size: 11.5))
+                Text(CodePalette.attributed(c.definition, size: 12))
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+        .well()
     }
 
     private func empty(_ text: String) -> some View {
-        Text(text).font(.system(size: 12)).foregroundStyle(Theme.tertiary)
+        Text(text).font(.system(size: 12)).foregroundStyle(Theme.secondary)
     }
 
     private static func kindName(_ kind: String) -> String {
@@ -533,7 +520,7 @@ struct SchemaInspector: View {
                             } label: {
                                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                                     Text(id)
-                                        .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
                                         .foregroundStyle(Theme.link)
                                     Text(app.guide.chapter(id: id)?.title ?? "")
                                         .font(.system(size: 12))

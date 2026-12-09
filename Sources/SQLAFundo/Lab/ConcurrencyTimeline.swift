@@ -21,7 +21,7 @@ struct ConcurrencyTimeline: View {
                 if lab.entries.isEmpty {
                     Text("Nada rodou ainda. Execute um comando em uma das sessões.")
                         .font(.system(size: 12))
-                        .foregroundStyle(Theme.tertiary)
+                        .foregroundStyle(Theme.secondary)
                         .frame(maxWidth: .infinity, minHeight: 60)
                 }
                 VStack(spacing: 8) {
@@ -64,10 +64,10 @@ struct ConcurrencyTimeline: View {
     private func badge(_ entry: ConcurrencyLab.Entry) -> some View {
         let current = entry.id == lab.cursor - 1
         return Text("t\(entry.id + 1)")
-            .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+            .font(.system(size: 11, weight: .bold, design: .monospaced))
             .foregroundStyle(current ? .white : Theme.secondary)
             .frame(width: 34, height: 22)
-            .background(current ? Theme.accent : Theme.well, in: Capsule())
+            .background(current ? Theme.accent : Theme.track, in: Capsule())
     }
 
     private var footer: some View {
@@ -114,12 +114,12 @@ private struct StepCell: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(CodePalette.attributed(entry.sql, size: 11.5))
+            Text(CodePalette.attributed(entry.sql, size: 12))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
             if let note = entry.note {
                 Text(note)
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -136,9 +136,7 @@ private struct StepCell: View {
                 }
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+        .well()
         .overlay(
             RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous)
                 .strokeBorder(entry.isWaiting ? Theme.warn : Theme.hairline, lineWidth: entry.isWaiting ? 1.2 : 1)
@@ -155,7 +153,7 @@ private struct StepCell: View {
         case .running:
             return AnyView(HStack(spacing: 6) {
                 ProgressView().controlSize(.mini)
-                Text("executando…").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.secondary)
+                Text("executando…").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
             })
         case .waiting:
             return AnyView(Pill(text: "aguardando lock…", color: Theme.warn, symbol: "lock.fill"))
@@ -189,8 +187,8 @@ private struct ConcurrencyVersions: View {
                     .fixedSize()
                 }
                 Text(lab.usesPageInspect ? "pageinspect" : "ctid, xmin, xmax")
-                    .font(.system(size: 10.5, design: .monospaced))
-                    .foregroundStyle(Theme.tertiary)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(Theme.secondary)
                     .help(lab.usesPageInspect
                           ? "Tuplas lidas direto das páginas da tabela, inclusive as que nenhuma sessão enxerga"
                           : "Sem pageinspect: só as versões que cada sessão e o observador enxergam")
@@ -198,7 +196,7 @@ private struct ConcurrencyVersions: View {
             if lab.versions.isEmpty {
                 Text("As tuplas aparecem aqui depois do primeiro passo.")
                     .font(.system(size: 12))
-                    .foregroundStyle(Theme.tertiary)
+                    .foregroundStyle(Theme.secondary)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 10, alignment: .top)], alignment: .leading, spacing: 10) {
                     ForEach(lab.versions) { version in
@@ -209,7 +207,7 @@ private struct ConcurrencyVersions: View {
             }
             if let note = lab.restoredNote {
                 Label(note, systemImage: "arrow.uturn.backward")
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -225,13 +223,13 @@ private struct VersionBox: View {
         let (label, color) = describe()
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 8) {
-                Text("ctid \(version.ctid)").font(.system(size: 12.5, weight: .bold, design: .monospaced))
+                Text("ctid \(version.ctid)").font(.system(size: 13, weight: .bold, design: .monospaced))
                 if lab.watch.ids.count > 1 {
                     Text("id \(version.rowID)").font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
                 }
             }
             Text("xmin \(version.xmin) · xmax \(version.xmax) · \(lab.watch.column) \(version.value ?? "NULL")")
-                .font(.system(size: 10.5, design: .monospaced))
+                .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(Theme.secondary)
                 .textSelection(.enabled)
             HStack(spacing: 6) {
@@ -241,10 +239,7 @@ private struct VersionBox: View {
                 }
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous).strokeBorder(Theme.hairline))
+        .well()
     }
 
     private func who(_ xid: String) -> String {
@@ -253,13 +248,13 @@ private struct VersionBox: View {
 
     private func describe() -> (String, Color) {
         switch version.xminStatus {
-        case "aborted": return ("descartada · ROLLBACK de \(who(version.xmin))", Theme.tertiary)
+        case "aborted": return ("descartada · ROLLBACK de \(who(version.xmin))", Theme.secondary)
         case "in progress": return ("nova · só \(who(version.xmin)) vê, sem COMMIT", Theme.warn)
         default: break
         }
         switch (version.xmaxKind, version.xmaxStatus) {
         case ("update", "in progress"): return ("\(who(version.xmax)) está substituindo", Theme.warn)
-        case ("update", "committed"): return ("morta · substituída por \(who(version.xmax))", Theme.tertiary)
+        case ("update", "committed"): return ("morta · substituída por \(who(version.xmax))", Theme.secondary)
         case ("lock", "in progress"): return ("travada por \(who(version.xmax))", Theme.warn)
         case ("multi", _): return ("travada por várias transações", Theme.warn)
         default: return ("versão atual", Theme.pass)

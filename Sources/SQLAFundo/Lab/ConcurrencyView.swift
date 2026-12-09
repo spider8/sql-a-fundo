@@ -29,7 +29,6 @@ struct ConcurrencyView: View {
             .frame(maxWidth: 1040, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .clipped()
         .safeAreaInset(edge: .bottom) {
             HStack {
                 Spacer()
@@ -136,9 +135,9 @@ private struct ConcurrencyBanner: View {
                     .overlay(Circle().strokeBorder(Theme.link, lineWidth: 1.5))
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Sessão \(entry.side.rawValue) bloqueada em t\(entry.id + 1)")
-                        .font(.system(size: 12.5, weight: .bold))
+                        .font(.system(size: 13, weight: .bold))
                     Text(detail(entry.side, blockers))
-                        .font(.system(size: 11.5))
+                        .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -193,7 +192,7 @@ struct ConcurrencyLocksButton: View {
                     ErrorBox(error: e)
                 }
                 Text("granted = false é quem está na fila. transactionid é o lock que cada transação segura no próprio xid: quem espera uma linha alterada espera por ele.")
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -208,7 +207,7 @@ private struct TrailingIconLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 4) {
             configuration.title
-            configuration.icon.font(.system(size: 9, weight: .bold))
+            configuration.icon.font(.system(size: 10, weight: .bold))
         }
     }
 }
@@ -229,8 +228,7 @@ private struct FreeSessionCard: View {
                 }
                 CodeEditor(text: text, lineNumbers: false, fontSize: 12) { lab.run(side, text.wrappedValue) }
                     .frame(height: 92)
-                    .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+                    .editorFrame()
                 HStack {
                     ActionBar(spacing: 6) {
                         Button("BEGIN") { lab.begin(side) }
@@ -308,7 +306,7 @@ struct ConcurrencyInspector: View {
                         }
                     }
                     Text(progress(lab))
-                        .font(.system(size: 11.5))
+                        .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
 
@@ -332,10 +330,10 @@ struct ConcurrencyInspector: View {
                         nav.go(.chapter(lab.scenario.chapter.id))
                     }
                     .buttonStyle(.link)
-                    .font(.system(size: 12.5))
+                    .font(.system(size: 13))
                     Text("Cada roteiro roda em transações de verdade no banco loja. Ao terminar, ou ao recomeçar, os valores alterados voltam ao original.")
-                        .font(.system(size: 11.5))
-                        .foregroundStyle(Theme.tertiary)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     section("Como usar") {
@@ -388,7 +386,7 @@ private struct ScenarioRow: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(selected ? Theme.text : Theme.prose)
                 Text(scenario.summary)
-                    .font(.system(size: 11.5))
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -414,14 +412,14 @@ private struct IsolationRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
                     .font(.system(size: 12))
-                    .foregroundStyle(selected ? Theme.link : Theme.tertiary)
+                    .foregroundStyle(selected ? Theme.link : Theme.secondary)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(level.rawValue)
                         .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         .foregroundStyle(selected ? Theme.text : Theme.secondary)
                     if let outcome {
                         Text(outcome)
-                            .font(.system(size: 12.5))
+                            .font(.system(size: 13))
                             .foregroundStyle(selected ? Theme.prose : Theme.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

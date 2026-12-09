@@ -37,7 +37,6 @@ struct PlanView: View {
             .frame(maxWidth: 920, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
-        .clipped()
         .safeAreaInset(edge: .bottom) { actions }
         .animation(.smooth, value: lab.run)
         .task(id: Trigger(controls: lab.controls, ready: app.db.isReady, generation: app.db.generation)) {
@@ -74,8 +73,7 @@ struct PlanView: View {
                 }
                 CodeEditor(text: query, marks: marks, onRun: run)
                     .frame(height: 176)
-                    .padding(.vertical, 6)
-                    .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
+                    .editorFrame()
             }
         }
     }
@@ -87,12 +85,12 @@ struct PlanView: View {
                     LabelText("Plano de execução")
                     Spacer()
                     if lab.running { ProgressView().controlSize(.small) }
-                    LabelText("loja", color: Theme.tertiary)
+                    LabelText("loja")
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    LabelText("Leitura", color: Theme.tertiary)
+                    LabelText("Leitura")
                     Text("De dentro para fora: cada nó entrega linhas ao nó acima dele.")
-                        .font(.system(size: 11.5))
+                        .font(.system(size: 12))
                         .foregroundStyle(Theme.secondary)
                 }
                 planContent
@@ -204,7 +202,7 @@ struct PlanInspector: View {
                         setting("work_mem", "Memória por operação de sort ou hash") {
                             Stepper {
                                 Text(PlannerSettings.memory(lab.settings.workMemKB))
-                                    .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
                                     .frame(minWidth: 52, alignment: .trailing)
                             } onIncrement: {
                                 lab.settings.workMemKB = PlannerSettings.workMemSteps.first { $0 > lab.settings.workMemKB } ?? lab.settings.workMemKB
@@ -222,7 +220,7 @@ struct PlanInspector: View {
                                 .controlSize(.small)
                                 .frame(width: 96)
                                 Text(String(format: "%.1f", lab.settings.randomPageCost))
-                                    .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
+                                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
                                     .frame(width: 28, alignment: .trailing)
                             }
                         }
@@ -268,7 +266,7 @@ struct PlanInspector: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(table)
                             .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(Theme.tertiary)
+                            .foregroundStyle(Theme.secondary)
                         ForEach(indexes) { index in
                             indexRow(index, lab: lab)
                         }
@@ -286,7 +284,7 @@ struct PlanInspector: View {
                 HStack(spacing: 6) {
                     Text(index.name)
                         .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                        .foregroundStyle(on.wrappedValue ? Theme.text : Theme.tertiary)
+                        .foregroundStyle(on.wrappedValue ? Theme.text : Theme.secondary)
                         .strikethrough(!on.wrappedValue)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -343,7 +341,7 @@ struct PlanInspector: View {
 
     private func explanation(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 11.5))
+            .font(.system(size: 12))
             .foregroundStyle(Theme.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }

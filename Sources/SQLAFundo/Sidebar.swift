@@ -8,6 +8,7 @@ struct Sidebar: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            DatabaseHeader()
             List(selection: Binding(get: { nav.route }, set: { if let r = $0 { nav.go(r) } })) {
                 NavigationLink(value: Route.welcome) {
                     Label("Boas-vindas", systemImage: "sparkles")
@@ -35,6 +36,7 @@ struct Sidebar: View {
             }
             .listStyle(.sidebar)
 
+            Divider()
             ProgressFooter(value: app.overallProgress)
         }
         .navigationSplitViewColumnWidth(min: 230, ideal: 260, max: 340)
@@ -61,10 +63,11 @@ private struct SidebarSection: View {
                             Text(item.title).lineLimit(1)
                             Spacer(minLength: 4)
                             if case .chapter(let id) = item.route, app.progress.state.visitedChapters.contains(id) {
-                                Image(systemName: "checkmark.circle.fill")
+                                Image(systemName: "checkmark.seal.fill")
                                     .font(.system(size: 11))
                                     .foregroundStyle(Theme.pass)
                                     .help("Lido")
+                                    .accessibilityLabel("lido")
                             }
                         }
                     } icon: {
@@ -87,8 +90,9 @@ private struct ModuleLabel: View {
             Text(title).lineLimit(1)
             Spacer()
             Text("\(solved)/\(exercises.count)")
-                .font(.system(size: 10, design: .monospaced))
-                .foregroundStyle(solved == exercises.count ? Theme.pass : Theme.tertiary)
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(solved == exercises.count ? Theme.pass : Theme.secondary)
+                .accessibilityLabel("\(solved) de \(exercises.count) resolvidos")
         }
     }
 }
@@ -112,19 +116,110 @@ private struct ExerciseRow: View {
     }
 }
 
+/// Quanto do curso já foi feito: capítulos lidos e exercícios resolvidos.
 private struct ProgressFooter: View {
     let value: Double
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let percent = "\(Int((value * 100).rounded())) %"
+        VStack(alignment: .leading, spacing: 7) {
             HStack {
-                Text("Progresso").font(.system(size: 11, weight: .medium))
+                Text("Progresso")
                 Spacer()
-                Text("\(Int((value * 100).rounded()))%").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.secondary)
+                Text(percent).monospacedDigit()
             }
-            ProgressView(value: value).tint(Theme.pass)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.secondary)
+            ProgressView(value: value)
+                .tint(Theme.pass)
+                .accessibilityLabel("Progresso")
+                .accessibilityValue(percent)
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 18)
         .padding(.vertical, 12)
+        .help("Capítulos lidos e exercícios resolvidos")
+    }
+}
+
+/// O banco por trás de tudo, no topo da barra lateral como o projeto aberto no app de
+/// referência: "loja", o estado do PostgreSQL e, ao clicar, as ações sobre ele.
+private struct DatabaseHeader: View {
+    @Environment(AppModel.self) private var app
+    @State private var open = false
+    @State private var hovering = false
+
+    var body: some View {
+        Button { open.toggle() } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "cylinder.split.1x2.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 28, height: 28)
+                    .background(Theme.accent.gradient, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("loja").font(.system(size: 13, weight: .semibold, design: .monospaced)).foregroundStyle(Theme.text)
+                    HStack(spacing: 5) {
+                        Circle().fill(dotColor).frame(width: 6, height: 6)
+                        Text(app.db.statusText)
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.secondary)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 0)
+                if app.db.busy > 0 {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(Theme.secondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(hovering || open ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .padding(.horizontal, 10)
+        .padding(.bottom, 4)
+        .help("Banco loja no PostgreSQL embutido")
+        .accessibilityLabel("Banco loja, \(app.db.statusText)")
+        .popover(isPresented: $open, arrowEdge: .trailing) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(app.db.statusText).font(.headline)
+                Text("Exemplos e o editor rodam no banco loja. As correções usam uma cópia nova do banco original a cada verificação.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Button("Restaurar o banco…") {
+                        open = false
+                        app.confirmingStoreReset = true
+                    }
+                    .disabled(!app.db.isReady)
+                    Button("Interromper consulta") { app.db.cancelRunning() }
+                        .disabled(app.db.busy == 0)
+                    if case .failed = app.db.status {
+                        Button("Tentar de novo") { Task { await app.db.start() } }
+                    }
+                }
+                .controlSize(.small)
+            }
+            .padding(16)
+            .frame(width: 320)
+        }
+    }
+
+    private var dotColor: Color {
+        switch app.db.status {
+        case .ready: Theme.pass
+        case .starting: Theme.warn
+        case .failed: Theme.fail
+        }
     }
 }

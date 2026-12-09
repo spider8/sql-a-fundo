@@ -5,35 +5,35 @@ import SwiftUI
 struct WelcomeView: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var nav
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 hero
-                GlassEffectContainer(spacing: 14) {
-                    HStack(alignment: .top, spacing: 14) {
+                VStack(alignment: .leading, spacing: 32) {
+                    HStack(alignment: .top, spacing: 12) {
                         readingCard
                         practiceCard
                         ShortcutCard(
                             title: "Editor de consultas",
                             detail: "Escreva SQL contra o banco loja e veja resultado e plano lado a lado.",
                             symbol: "terminal",
-                            color: Color(hex: 0x4A8CF7)
+                            color: Catalog.lab
                         ) { nav.go(.editor) }
                     }
+                    recents
+                    databaseLine
                 }
+                .frame(width: 660)
                 .padding(.top, 20)
-                recents
-                    .frame(width: 660)
-                    .padding(.top, 34)
-                databaseLine
-                    .frame(width: 660, alignment: .leading)
-                    .padding(.top, 28)
-                    .padding(.bottom, 48)
+                .padding(.bottom, 48)
             }
             .frame(maxWidth: .infinity)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // A imagem do topo vai até a borda da janela: aqui não há barra para proteger do texto.
+        .scrollEdgeEffectHidden(true, for: .top)
         .ignoresSafeArea(edges: .top)
         .background(Self.canvas)
     }
@@ -41,23 +41,26 @@ struct WelcomeView: View {
     /// O banco por trás de tudo, numa linha: com o painel fora das Boas-vindas, é aqui que ele
     /// aparece.
     private var databaseLine: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle()
                 .fill(app.db.isReady ? Theme.pass : Theme.warn)
                 .frame(width: 6, height: 6)
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
             Text("PostgreSQL \(app.db.version) embutido · banco loja com \(app.info.storeTables.count) tabelas e \(app.info.extensions.count) extensões · tudo roda numa transação desfeita ao final, salvo quando o exemplo diz o contrário")
-                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .font(.system(size: 11.5))
-        .foregroundStyle(Theme.tertiary)
+        .font(.callout)
+        .foregroundStyle(Theme.secondary)
+        .padding(.horizontal, 10)
     }
 
-    /// O fundo do protótipo; o degradê do topo termina nele.
-    private static let canvas = Color(hex: 0x1E1E1E)
+    /// O fundo da tela; o degradê do topo termina nele.
+    private static let canvas = Color(nsColor: .windowBackgroundColor)
+    private static let heroBackdrop = Color.adaptive(dark: 0x20232C, light: 0xE4E8F1)
 
     private var hero: some View {
         ZStack {
-            Color(hex: 0x20232C)
+            Self.heroBackdrop
             HStack(spacing: 64) {
                 ForEach(Array(Self.glyphs.enumerated()), id: \.offset) { _, glyph in
                     Text(glyph.0).foregroundStyle(glyph.1)
@@ -66,13 +69,13 @@ struct WelcomeView: View {
             .font(.system(size: 300, weight: .bold, design: .monospaced))
             .fixedSize()
             .blur(radius: 34)
-            .opacity(0.6)
+            .opacity(scheme == .dark ? 0.6 : 0.4)
             .offset(y: 10)
             LinearGradient(stops: [.init(color: .clear, location: 0.4), .init(color: Self.canvas, location: 1)], startPoint: .top, endPoint: .bottom)
             VStack(spacing: 4) {
                 Text("SQL a fundo")
                     .font(.system(size: 46, weight: .bold, design: .serif))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.text)
                 Text("da consulta ao disco")
                     .font(.system(size: 18, design: .serif).italic())
                     .foregroundStyle(Theme.prose)
@@ -124,12 +127,12 @@ struct WelcomeView: View {
                 .padding(.horizontal, 10)
                 .padding(.bottom, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .bottom) { Rectangle().fill(Color(hex: 0x2E2E30)).frame(height: 1) }
+                .overlay(alignment: .bottom) { Rectangle().fill(Theme.hairline).frame(height: 1) }
             let visits = app.progress.state.recent.compactMap { v in Route(key: v.route).map { ($0, v.at) } }
             if visits.isEmpty {
                 Text("O que você abrir aparece aqui.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Theme.tertiary)
+                    .font(.callout)
+                    .foregroundStyle(Theme.secondary)
                     .padding(10)
             }
             ForEach(visits, id: \.0) { route, date in
@@ -156,6 +159,7 @@ private struct ShortcutCard: View {
     let color: Color
     var progress: (done: Int, total: Int)?
     let action: () -> Void
+    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
@@ -165,21 +169,23 @@ private struct ShortcutCard: View {
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: 32, height: 32)
-                        .background(color.gradient, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(color.gradient, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .environment(\.colorScheme, .light)
                     Spacer()
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 9, weight: .bold))
+                        .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(Theme.secondary)
                         .frame(width: 20, height: 20)
-                        .glassEffect(.regular, in: .circle)
+                        .background(Theme.fill, in: .circle)
                 }
-                .padding(.bottom, 16)
-                Text(title).font(.system(size: 13.5, weight: .bold)).foregroundStyle(Theme.text)
+                .padding(.bottom, 14)
+                .accessibilityHidden(true)
+                Text(title).font(.headline).foregroundStyle(Theme.text)
                 Text(detail)
-                    .font(.system(size: 11.5))
+                    .font(.callout)
                     .foregroundStyle(Theme.secondary)
                     .lineSpacing(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(3)
                 Spacer(minLength: 0)
                 if let progress {
                     HStack(spacing: 8) {
@@ -187,19 +193,20 @@ private struct ShortcutCard: View {
                             .tint(color)
                             .controlSize(.small)
                         Text("\(progress.done) de \(progress.total)")
-                            .font(.system(size: 10.5, weight: .semibold))
-                            .foregroundStyle(Color(hex: 0xC8C8CC))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.secondary)
                             .monospacedDigit()
                     }
-                    .padding(.top, 8)
                 }
             }
             .padding(16)
-            .frame(width: 212, height: 172, alignment: .topLeading)
-            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(height: 172)
+            .card(fill: hovering ? Theme.selection : Theme.fill)
+            .contentShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22))
+        .onHover { hovering = $0 }
         .accessibilityLabel(title)
         .accessibilityHint(detail)
     }
@@ -220,23 +227,25 @@ private struct RecentRow: View {
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.secondary)
                     .frame(width: 18)
+                    .accessibilityHidden(true)
                 Text(title)
-                    .font(.system(size: 12.5, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .frame(width: 210, alignment: .leading)
                     .lineLimit(1)
                 Text(section)
-                    .font(.system(size: 12))
+                    .font(.callout)
                     .foregroundStyle(Theme.secondary)
                     .lineLimit(1)
                 Spacer()
                 Text(when.formatted(.relative(presentation: .named).locale(Locale(identifier: "pt_BR"))))
-                    .font(.system(size: 11))
+                    .font(.subheadline)
                     .foregroundStyle(Theme.secondary)
+                    .monospacedDigit()
             }
             .padding(.horizontal, 10)
             .frame(height: 34)
-            .background(hovering ? Color.white.opacity(0.06) : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(hovering ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: Theme.innerRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
