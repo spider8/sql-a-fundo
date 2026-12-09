@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="160" alt="Ícone do SQL a fundo"></p>
+
 <h1 align="center">SQL a fundo</h1>
 
 <p align="center"><em>da consulta ao disco</em></p>
@@ -111,6 +113,7 @@ Os testes sobem um Postgres de verdade. Eles conferem a divisão de scripts em c
 
 - **SwiftUI** com a linguagem visual do macOS 26: `NavigationSplitView`, painel lateral translúcido de altura inteira, botões em vidro (`.glass`, `GlassEffectContainer`) e barra de ferramentas transparente.
 - **AppKit** onde o SwiftUI não chega: o editor de código (`NSTextView` com régua de linhas) e o material translúcido do painel.
+- **Ícone** no formato do Icon Composer (`Icon/AppIcon.icon`): três fatias de vidro de um cilindro de banco, cada uma mais estreita e mais funda, da consulta ao disco. O `build.sh` o compila com `actool`.
 - **libpq** chamada direto do Swift (`Sources/CLibPQ`), sem dependências externas.
 - **SQLCore** é a parte testável: servidor, conexões, correção de exercícios e leitura do conteúdo.
 - O conteúdo (guia, exercícios, laboratórios e banco) vem de dois artefatos HTML em `tools/sources/`. O `tools/extract.mjs` os converte nos JSON de `Resources/`:
@@ -127,6 +130,7 @@ Sources/
 Resources/       guide.json, exercises.json, labs.json, database.json
 Tests/           testes do SQLCore contra um Postgres real
 tools/           extrator do conteúdo e os HTML de origem
+Icon/            o ícone (.icon com as camadas em SVG) e o script que o compila
 ```
 
 O `gotchas.md` registra as armadilhas encontradas no caminho, do SwiftUI ao Postgres.

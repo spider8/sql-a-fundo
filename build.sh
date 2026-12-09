@@ -20,6 +20,8 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp Info.plist "$APP/Contents/Info.plist"
 cp "$BIN" "$APP/Contents/MacOS/SQLAFundo"
 cp -R Resources/. "$APP/Contents/Resources/"
+Icon/compile.sh
+cp Icon/out/Assets.car Icon/out/AppIcon.icns "$APP/Contents/Resources/"
 
 codesign --force --sign - "$APP" >/dev/null
 echo "Pronto: $APP"

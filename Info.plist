@@ -8,6 +8,10 @@
 	<string>SQL a fundo</string>
 	<key>CFBundleExecutable</key>
 	<string>SQLAFundo</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.learn.sql-a-fundo</string>
 	<key>CFBundleName</key>

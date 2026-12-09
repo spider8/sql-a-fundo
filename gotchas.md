@@ -70,6 +70,10 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
 - **`internal` é palavra reservada**: `if let internal = …` não compila.
 - **`defer` que altera o valor devolvido não muda a cópia já devolvida.** Regra: ajustar antes do
   `return`.
+- **O `actool` resolve caminhos relativos na pasta de outro processo.** Ele repassa o trabalho a
+  um daemon compartilhado, e com outra sessão compilando ícone ao mesmo tempo o erro citava a
+  pasta do parsers. Regra: `Icon/compile.sh` passa só caminhos absolutos e confere se o
+  `Assets.car` saiu.
 
 ## Testar no app aberto
 
