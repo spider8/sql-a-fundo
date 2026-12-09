@@ -68,6 +68,22 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
   `COMMENT ON DATABASE` guarda versão e impressão digital do conteúdo; sem isso, o banco antigo
   continua valendo.
 
+- **`ANALYZE;` sem tabela, no setup de um capítulo, reanalisa o banco inteiro.** Quinze setups
+  terminavam assim, e o do capítulo 16 deixa de propósito uma tabela com estatísticas velhas: o
+  setup seguinte as corrigia e o exercício c16-e23 aceitava a resposta vazia. Regra:
+  `StoreDatabase.statements(ofSetup:schema:)` troca o `ANALYZE` nu por um que só passa pelo
+  schema do capítulo e por `public`.
+- **O texto de origem descreve o PGlite, não este servidor.** `standalone backend`, `fsync = off`,
+  "sem lz4", "timeouts não disparam", "uma conexão só": tudo falso aqui. Regra: a troca é feita em
+  `tools/native.mjs`, cada trecho com a contagem exata de ocorrências; confira o fato no servidor
+  do app antes de escrever (`psql -h "~/Library/Application Support/SQLaFundo/run" -p 54318`), e
+  rode `guideExamplesRunAsAnnounced`, que executa todos os exemplos.
+- **Abrir o app e rodar `swift test` ao mesmo tempo derruba um dos dois.** Os dois chamam
+  `prepare()`, que recria `loja_correcao` com `DROP DATABASE … WITH (FORCE)`. Regra: um de cada vez.
+- **Um corretor que só olha o estado final aceita "não fazer nada" quando o setup já deixa o estado
+  certo.** Regra: `guideChecksRejectDoingNothing` tenta, em todo exercício, o editor como veio, um
+  `SELECT 1` e a solução sem a primeira linha.
+
 - **O laboratório de concorrência muda `loja` de verdade (COMMIT).** Ele devolve os valores no fim
   do roteiro e ao recomeçar; ao sair do app, `AppDelegate.applicationShouldTerminate` espera esse
   restauro (no máximo 3 s) antes de parar o servidor. `willTerminate` não serve: é síncrono.
@@ -88,6 +104,12 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
   `chapter:c01` … `chapter:c33`, `exercise:<id>` (os ids estão em `Resources/exercises.json`),
   `editor`, `plan`, `concurrency`, `schema`. Com `-anchor c01-3` (seção) ou `-anchor c01-e3`
   (exemplo, exercício ou pergunta) o capítulo rola até lá. `-appearance light|dark|light-hc|dark-hc`
-  força a aparência.
-- `swift test` sobe o PostgreSQL do app (o mesmo diretório de dados) e leva ~2 min, quase tudo
-  nas correções de plano, cada uma numa cópia nova do banco.
+  força a aparência; `-window 1160x680` abre no tamanho mínimo.
+- **O mínimo da janela é a soma das colunas.** Barra lateral (ideal 260) + conteúdo (mínimo 560) +
+  painel (ideal 340) = 1160. Com `minWidth: 1100` o SwiftUI não encolhia nada: empurrava 30 pt da
+  barra lateral para fora da janela. Um `HStack` de controles com `.fixedSize()` mais largo que a
+  coluna vaza para os dois lados; `ViewThatFits` com a versão empilhada resolve.
+- A captura sai em 1x (1440×900 px) quando a janela está numa tela comum; não suponha Retina ao
+  recortar.
+- `swift test` sobe o PostgreSQL do app (o mesmo diretório de dados) e leva ~2,5 min, quase tudo
+  nas correções de plano e nos exemplos do guia, cada uma numa cópia nova do banco.
