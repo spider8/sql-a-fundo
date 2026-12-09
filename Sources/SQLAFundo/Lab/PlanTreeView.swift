@@ -106,7 +106,7 @@ private struct PlanRow: View {
             }
             .frame(height: 27)
             .padding(.horizontal, 6)
-            .background(hovered ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(hovered ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
             .help(helpText)
             if expanded {
                 PlanNodeDetails(node: node)

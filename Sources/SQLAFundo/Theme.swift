@@ -75,6 +75,8 @@ enum Theme {
     /// os cantos ficarem concêntricos com o padding de 4 a 16 pt.
     static let cardRadius: CGFloat = 14
     static let innerRadius: CGFloat = 10
+    /// Linhas de lista com realce ao passar o mouse e etiquetas pequenas.
+    static let rowRadius: CGFloat = 6
     /// Fundos que podem cair no painel translúcido: um véu, e não uma cor opaca.
     static let fill = Color(nsColor: .veil(0.05, highContrast: 0.1))
     /// Fundo de `código` no meio do texto, pelo mesmo motivo.

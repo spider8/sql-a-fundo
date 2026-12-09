@@ -118,7 +118,7 @@ private struct StepCell: View {
             if let note = entry.note {
                 Text(note)
                     .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if case .done(let result) = entry.state, result.hasRows {
@@ -151,7 +151,7 @@ private struct StepCell: View {
         case .running:
             return AnyView(HStack(spacing: 6) {
                 ProgressView().controlSize(.mini)
-                Text("executando…").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                Text("executando…").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.secondary)
             })
         case .waiting:
             return AnyView(Pill(text: "aguardando lock…", color: Theme.warn, symbol: "lock.fill"))
@@ -206,7 +206,7 @@ private struct ConcurrencyVersions: View {
             if let note = lab.restoredNote {
                 Label(note, systemImage: "arrow.uturn.backward")
                     .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -223,7 +223,7 @@ private struct VersionBox: View {
             HStack(spacing: 8) {
                 Text("ctid \(version.ctid)").font(.system(size: 13, weight: .bold, design: .monospaced))
                 if lab.watch.ids.count > 1 {
-                    Text("id \(version.rowID)").font(.system(size: 11, design: .monospaced)).foregroundStyle(.secondary)
+                    Text("id \(version.rowID)").font(.system(size: 11, design: .monospaced)).foregroundStyle(Theme.secondary)
                 }
             }
             Text("xmin \(version.xmin) · xmax \(version.xmax) · \(lab.watch.column) \(version.value ?? "NULL")")

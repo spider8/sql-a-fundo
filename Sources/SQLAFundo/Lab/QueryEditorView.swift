@@ -284,7 +284,7 @@ private struct NameButton<Label: View>: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 4)
                 .contentShape(Rectangle())
-                .background(hovered ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .background(hovered ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
@@ -329,7 +329,7 @@ private struct HistoryRow: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 5)
             .contentShape(Rectangle())
-            .background(hovered ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(hovered ? Theme.hover : .clear, in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
