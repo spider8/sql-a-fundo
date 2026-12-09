@@ -34,7 +34,7 @@ struct LabStepRow: View {
             }
             if isCurrent { observed.padding(.leading, LabTimeline.badgeWidth + LabTimeline.gap) }
         }
-        .opacity(revealed ? 1 : 0.35)
+        .opacity(revealed ? 1 : 0.6)
     }
 
     private var badge: some View {

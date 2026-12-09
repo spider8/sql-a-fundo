@@ -185,8 +185,9 @@ struct SchemaView: View {
                         if let name = browser.selection, let table = app.info.storeTables.first(where: { $0.name == name }) {
                             SchemaTableDetail(browser: browser, table: table)
                         } else {
-                            ContentUnavailableView("Escolha uma tabela", systemImage: "tablecells")
-                                .frame(maxWidth: .infinity, minHeight: 240)
+                            EmptyState(symbol: "tablecells", title: "Escolha uma tabela",
+                                       message: "Colunas, índices, constraints e uma amostra dos dados aparecem aqui.")
+                                .frame(minHeight: 240)
                         }
                     }
                 case .diagram:

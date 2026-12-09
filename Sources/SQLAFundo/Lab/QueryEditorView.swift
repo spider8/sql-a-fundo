@@ -130,16 +130,12 @@ struct QueryEditorView: View {
     }
 
     private var placeholder: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Escreva SQL contra o banco loja e aperte ⌘↩.")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Theme.text)
-            Text("Por padrão tudo roda dentro de uma transação desfeita ao final. Escolha \"Gravar (COMMIT)\" para manter as mudanças, e \"Explicar\" para ver o plano da última consulta. Os nomes das tabelas e colunas estão no painel ao lado.")
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: 520, alignment: .leading)
+        EmptyState(
+            symbol: "terminal",
+            title: "Escreva SQL e aperte ⌘↩",
+            message: "Tudo roda numa transação desfeita ao final, salvo em \"Gravar (COMMIT)\". \"Explicar\" mede o plano da última consulta."
+        )
+        .padding(.top, 24)
     }
 
     private func execute() {

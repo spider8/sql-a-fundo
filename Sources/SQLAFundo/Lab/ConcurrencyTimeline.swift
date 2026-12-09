@@ -19,10 +19,8 @@ struct ConcurrencyTimeline: View {
                     sessionHeader(.b)
                 }
                 if lab.entries.isEmpty {
-                    Text("Nada rodou ainda. Execute um comando em uma das sessões.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.secondary)
-                        .frame(maxWidth: .infinity, minHeight: 60)
+                    EmptyState(symbol: "arrow.triangle.branch", title: "Nada rodou ainda",
+                               message: "Execute um comando em uma das sessões: cada um vira um passo aqui.")
                 }
                 VStack(spacing: 8) {
                     ForEach(lab.entries) { entry in
@@ -31,7 +29,7 @@ struct ConcurrencyTimeline: View {
                             badge(entry)
                             cell(entry, .b)
                         }
-                        .opacity(entry.isPending ? 0.45 : 1)
+                        .opacity(entry.isPending ? 0.7 : 1)
                     }
                 }
                 .animation(.smooth, value: lab.entries.count)

@@ -48,6 +48,14 @@ final class AppModel {
         info.setups[id] != nil ? "\(id), public" : "public"
     }
 
+    func has(_ route: Route) -> Bool {
+        switch route {
+        case .chapter(let id): guide.chapter(id: id) != nil
+        case .exercise(let id): book.exercise(id: id) != nil
+        default: true
+        }
+    }
+
     /// Nome da tela e da seção onde ela fica, para a barra de navegação e os recentes.
     func title(of route: Route) -> String {
         switch route {

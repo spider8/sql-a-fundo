@@ -22,7 +22,8 @@ struct SQLAFundoApp: App {
         let requested = UserDefaults.standard.string(forKey: "route").flatMap(Route.init(key:))
         let saved = app.progress.state.lastRoute.flatMap(Route.init(key:))
         _app = State(initialValue: app)
-        let navigator = Navigator(start: requested ?? saved ?? .welcome)
+        // Uma rota para um capítulo ou exercício que não existe mais abriria uma tela em branco.
+        let navigator = Navigator(start: [requested, saved].compactMap { $0 }.first(where: app.has) ?? .welcome)
         // `-anchor c01-3` (seção) ou `-anchor c01-e3` (exemplo, exercício, pergunta) rola o capítulo
         // aberto por `-route` até lá.
         navigator.anchor = UserDefaults.standard.string(forKey: "anchor")
