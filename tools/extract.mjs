@@ -13,9 +13,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { adapt } from './native.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const guideHTML = readFileSync(join(root, 'tools/sources/sql-a-fundo.html'), 'utf8');
+// O guia foi escrito para o PGlite; `adapt` troca o que é falso no PostgreSQL que o app sobe.
+const guideHTML = adapt(readFileSync(join(root, 'tools/sources/sql-a-fundo.html'), 'utf8'));
 const playHTML = readFileSync(join(root, 'tools/sources/playground-de-sql.html'), 'utf8');
 
 // ---------- árvore HTML mínima ----------
