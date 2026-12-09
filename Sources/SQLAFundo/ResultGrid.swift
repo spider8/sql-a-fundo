@@ -96,6 +96,17 @@ struct RunOutputView: View {
             if let failure = run.internalError {
                 ErrorBox(title: "Falha ao preparar o cenário", message: failure)
             }
+            // Os avisos (NOTICE) vêm antes dos resultados, como no psql; o texto do guia conta com isso.
+            if !run.notices.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(run.notices.enumerated()), id: \.offset) { _, n in
+                        Text(n.trimmingCharacters(in: .whitespacesAndNewlines))
+                            .font(.system(size: 12, design: .monospaced))
+                            .foregroundStyle(Theme.warn)
+                            .textSelection(.enabled)
+                    }
+                }
+            }
             ForEach(shown) { st in
                 if let r = st.result, r.hasRows {
                     VStack(alignment: .leading, spacing: 6) {
@@ -107,16 +118,6 @@ struct RunOutputView: View {
             }
             if let e = run.error {
                 ErrorBox(error: e, expected: expectError != nil && e.code == expectError, statement: run.errorStatement)
-            }
-            if !run.notices.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(Array(run.notices.enumerated()), id: \.offset) { _, n in
-                        Text(n.trimmingCharacters(in: .whitespacesAndNewlines))
-                            .font(.system(size: 12, design: .monospaced))
-                            .foregroundStyle(Theme.warn)
-                            .textSelection(.enabled)
-                    }
-                }
             }
             RunStats(run: run)
         }
