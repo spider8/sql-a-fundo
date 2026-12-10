@@ -659,6 +659,45 @@ export const corrections = [
     find: "(cerca de 12 MB), quase o dobro dos 6,6 MB",
     replace: "(cerca de 14 MB), pouco mais que o dobro dos 6,6 MB",
   },
+  // ---- c23: metapage lida no planejamento, sexta folha pela metade, L1 da LSM ----
+  {
+    find: "Se for o primeiro acesso ao índice na sessão, aparece mais uma: a metapage, antes de ir para o cache.",
+    replace: "No primeiro acesso ao índice na sessão há mais uma leitura, a da metapage, mas ela acontece no planejamento (aparece em <code>Planning: Buffers</code>) e fica no cache; o nó mostra as mesmas 4 páginas.",
+  },
+  {
+    find: "-- 6 folhas, todas cheias",
+    replace: "-- 6 folhas: cinco cheias e a última pela metade",
+  },
+  {
+    find: "L1 (faixas disjuntas, 10× L0)",
+    replace: "L1 (faixas disjuntas, ~ L0)",
+  },
+  // ---- c26: o DETAIL do WITH CHECK OPTION não vaza colunas para quem só tem a view ----
+  {
+    find: "O <code>DETAIL</code> mostra a linha que falhou, com todas as colunas da tabela base (inclusive as que a view esconde). Isso é um vazamento menor a considerar quando a view é usada como fronteira de segurança.",
+    replace: "O <code>DETAIL</code> mostra a linha que falhou, com todas as colunas da tabela base (inclusive as que a view esconde), porque quem está rodando tem <code>SELECT</code> na tabela. Para um usuário que só tem privilégio na view, o PostgreSQL mostra apenas as colunas que ele mesmo forneceu, então a mensagem não é um canal de vazamento.",
+  },
+  // ---- c27: pg_has_role com SET, RETURN QUERY EXECUTE recusa o DELETE, formato do pgaudit, escapeIdentifier do pg ----
+  {
+    find: "As funções <code>pg_has_role(role, grupo, 'USAGE')</code> e <code>pg_has_role(role, grupo, 'MEMBER')</code> respondem às duas perguntas: “tem os privilégios agora?” e “pode assumir?”.",
+    replace: "A função <code>pg_has_role(role, grupo, modo)</code> responde a três perguntas: <code>'USAGE'</code>, “tem os privilégios agora?”; <code>'SET'</code>, “pode assumir com <code>SET ROLE</code>?”; <code>'MEMBER'</code>, “é membro, direto ou indireto?”, qualquer que seja a opção.",
+  },
+  {
+    find: "a pergunta certa quase sempre é <code>MEMBER</code>: quem <em>pode</em> agir como a role, não só quem age automaticamente.",
+    replace: "a pergunta certa quase sempre é <code>MEMBER</code>: quem <em>pode</em> agir como a role, não só quem age automaticamente. (Desde o 16, quando uma concessão pode ter <code>SET FALSE</code>, o modo exato para “pode fazer <code>SET ROLE</code>” é <code>'SET'</code>; aqui os dois coincidem.)",
+  },
+  {
+    find: "E como <code>EXECUTE</code> aceita várias instruções num texto só quando não há parâmetros, a mesma função aceitaria <code>'; DELETE FROM c27.documentos; --</code>.",
+    replace: "Apagar por aqui não dá, porque <code>RETURN QUERY EXECUTE</code> exige que toda instrução do texto devolva linhas e recusa um <code>; DELETE FROM c27.documentos; --</code>. Num <code>EXECUTE</code> simples, sem <code>RETURN QUERY</code> e sem parâmetros, o mesmo texto rodaria as duas instruções.",
+  },
+  {
+    find: "# AUDIT: SESSION,1,1,WRITE,UPDATE,TABLE,public.contas,UPDATE contas SET saldo = $1 WHERE id = $2,&lt;none&gt;",
+    replace: "# AUDIT: SESSION,1,1,WRITE,UPDATE,,,UPDATE contas SET saldo = $1 WHERE id = $2,\"150.00,42\"",
+  },
+  {
+    find: "const col = pool.escapeIdentifier?.(ordenarPor) ?? `\"${ordenarPor.replace(/\"/g, '\"\"')}\"`;",
+    replace: "const col = escapeIdentifier(ordenarPor);   // exportada pelo pacote pg (8.11+); também existe em client",
+  },
 ];
 
 export function adapt(html) {
