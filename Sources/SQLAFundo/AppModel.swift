@@ -22,6 +22,8 @@ final class AppModel {
     let schemaBrowser = SchemaBrowser()
     /// Pedido de confirmação para restaurar o banco loja, vindo do menu ou da barra lateral.
     var confirmingStoreReset = false
+    /// Pedido de confirmação para zerar o progresso, vindo do menu do app.
+    var confirmingProgressReset = false
     private var sessions: [String: ExerciseSession] = [:]
 
     init() {
@@ -71,6 +73,17 @@ final class AppModel {
         default:
             break
         }
+    }
+
+    /// Volta o app ao estado de primeira abertura: código de exercícios e exemplos, testes,
+    /// dicas, respostas, capítulos lidos, recentes e o texto do editor. As sessões abertas saem
+    /// junto, senão o código que elas guardam em memória seria salvo de novo. O banco loja não
+    /// muda: para ele há "Restaurar o banco loja…".
+    func resetProgress() {
+        sessions.values.forEach { $0.cancelPending() }
+        sessions.removeAll()
+        queryEditor.clearHistory()
+        progress.resetAll()
     }
 
     func session(for exercise: Exercise) -> ExerciseSession {

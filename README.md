@@ -101,6 +101,8 @@ O `build.sh` compila em release e monta `build/SQL a fundo.app`. Com `run`, ele 
 
 Na primeira vez, o app cria um cluster próprio em `~/Library/Application Support/SQLaFundo`. O servidor escuta só num socket Unix, sem porta TCP, e não interfere em outro Postgres que você tenha instalado. Depois ele carrega o banco `loja` e as extensões, mostrando o progresso na barra. Ao fechar o app, o servidor é desligado.
 
+O progresso (código de exercícios e exemplos, respostas, capítulos lidos) fica em `progresso.json`, na mesma pasta. Para começar de novo, o menu **SQL a fundo › Zerar o progresso…** apaga tudo depois de confirmar; o banco `loja` tem o seu próprio **Banco › Restaurar o banco loja…**.
+
 ### Testes
 
 ```bash

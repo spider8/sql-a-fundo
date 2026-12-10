@@ -51,6 +51,14 @@ struct ContentView: View {
         // Sem `.toolbarBackgroundVisibility(.hidden)`: ele também desliga o efeito de borda da
         // rolagem, e o texto passava nítido por baixo do caminho na barra. O painel segue de
         // altura total.
+        .confirmationDialog("Zerar o progresso?", isPresented: Bindable(app).confirmingProgressReset) {
+            Button("Zerar", role: .destructive) {
+                nav.go(.welcome)
+                app.resetProgress()
+            }
+        } message: {
+            Text("Apaga o código que você escreveu nos exercícios e exemplos, os testes passados, as dicas vistas, as respostas das perguntas, os capítulos lidos, as telas recentes e o texto do editor. O banco loja não muda. Não dá para desfazer.")
+        }
         .confirmationDialog("Restaurar o banco loja?", isPresented: Bindable(app).confirmingStoreReset) {
             Button("Restaurar", role: .destructive) { Task { try? await app.db.resetStore() } }
         } message: {

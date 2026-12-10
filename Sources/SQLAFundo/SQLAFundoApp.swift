@@ -55,6 +55,9 @@ struct SQLAFundoApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             SidebarCommands()
+            CommandGroup(after: .appInfo) {
+                Button("Zerar o progresso…") { app.confirmingProgressReset = true }
+            }
             CommandGroup(after: .sidebar) {
                 Button(showInspector ? "Esconder o painel" : "Mostrar o painel") { showInspector.toggle() }
                     .keyboardShortcut("0", modifiers: [.command, .option])

@@ -80,6 +80,13 @@ final class ExerciseSession {
     func resetToStarter() { replaceCode(exercise.starter) }
     func loadSolution() { replaceCode(exercise.solution) }
 
+    /// Para tudo o que ainda poderia gravar no progresso depois de ele ser zerado.
+    func cancelPending() {
+        suiteTask?.cancel()
+        autoRun?.cancel()
+        tryTask?.cancel()
+    }
+
     private func replaceCode(_ text: String) {
         code = text
         autoRun?.cancel()
