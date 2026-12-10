@@ -71,8 +71,10 @@ struct Catalog {
         return item(for: route)?.section.color ?? Theme.link
     }
 
-    /// Posição na sequência de leitura, contando de 1.
-    func position(of route: Route) -> Int? {
-        sequence.firstIndex(of: route).map { $0 + 1 }
+    /// "15 de 33": a posição de um capítulo entre os capítulos. As telas de laboratório entram
+    /// na sequência de leitura (⌘→ passa por elas), mas não são capítulos e não levam número.
+    func position(of route: Route) -> (index: Int, count: Int)? {
+        let chapters = sequence.filter { if case .chapter = $0 { true } else { false } }
+        return chapters.firstIndex(of: route).map { ($0 + 1, chapters.count) }
     }
 }

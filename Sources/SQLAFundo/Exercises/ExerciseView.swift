@@ -161,9 +161,15 @@ private struct ExerciseHeader: View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 LabelText(eyebrow, color: Catalog.exercises)
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(ex.title).font(Theme.screenTitle).lineLimit(1).layoutPriority(1)
-                    Text(ex.concept).font(.system(size: 13)).foregroundStyle(Theme.secondary).lineLimit(1)
+                // O conceito some quando não cabe inteiro ao lado do título (ele está no painel):
+                // truncado, sobrava uma letra solta.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(ex.title).font(Theme.screenTitle)
+                        Text(ex.concept).font(.system(size: 13)).foregroundStyle(Theme.secondary)
+                    }
+                    .lineLimit(1)
+                    Text(ex.title).font(Theme.screenTitle).lineLimit(1)
                 }
             }
             Spacer(minLength: 12)

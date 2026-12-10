@@ -7,6 +7,8 @@
 #   ./build.sh run -route chapter:c01 -anchor c01-e3   rola até uma seção, exemplo ou exercício
 #   ./build.sh run -appearance light    força a aparência: light, dark, light-hc ou dark-hc
 #   ./build.sh run -window 1160x680     a janela num tamanho (nunca abaixo do mínimo)
+#   ./build.sh run -route exercise:estoque-baixo -test solution   roda os testes com a solução
+#                                       (ou starter, ou um arquivo .sql), sem tocar no progresso
 set -euo pipefail
 cd "$(dirname "$0")"
 

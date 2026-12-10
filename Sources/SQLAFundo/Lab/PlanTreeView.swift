@@ -11,6 +11,9 @@ struct PlanTreeView: View {
 
     @State private var expanded: Set<Int> = []
     @State private var hovered: Int?
+    /// Em coluna estreita a barra de tempo sai e a coluna de linhas encolhe: o que não pode
+    /// truncar é o nome do nó, que nos níveis fundos virava "H…".
+    @State private var compact = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -29,16 +32,17 @@ struct PlanTreeView: View {
             }
         }
         .onChange(of: plan.nodeNames) { expanded = [] }
+        .onGeometryChange(for: Bool.self) { $0.size.width < 520 } action: { compact = $0 }
     }
 
     private var header: some View {
         HStack(spacing: PlanColumns.spacing) {
             LabelText("Nó")
                 .frame(maxWidth: .infinity, alignment: .leading)
-            LabelText("Linhas est. → reais")
-                .frame(width: PlanColumns.rows, alignment: .trailing)
-            LabelText("Tempo acumulado")
-                .frame(width: PlanColumns.bar + PlanColumns.time + 8, alignment: .trailing)
+            LabelText(compact ? "Est. → reais" : "Linhas est. → reais")
+                .frame(width: PlanColumns.rows(compact), alignment: .trailing)
+            LabelText(compact ? "Tempo" : "Tempo acumulado")
+                .frame(width: compact ? PlanColumns.time : PlanColumns.bar + PlanColumns.time + 8, alignment: .trailing)
         }
         .padding(.bottom, 7)
     }
@@ -52,6 +56,7 @@ struct PlanTreeView: View {
                     node: item.node,
                     depth: item.depth,
                     longest: longest,
+                    compact: compact,
                     expanded: expanded.contains(item.node.id),
                     hovered: hovered == item.node.id
                 )
@@ -74,7 +79,7 @@ struct PlanTreeView: View {
 
 private enum PlanColumns {
     static let spacing: CGFloat = 14
-    static let rows: CGFloat = 146
+    static func rows(_ compact: Bool) -> CGFloat { compact ? 96 : 146 }
     static let bar: CGFloat = 84
     static let time: CGFloat = 58
     static let indent: CGFloat = 14
@@ -84,6 +89,7 @@ private struct PlanRow: View {
     let node: PlanNode
     let depth: Int
     let longest: Double
+    let compact: Bool
     let expanded: Bool
     let hovered: Bool
 
@@ -94,10 +100,12 @@ private struct PlanRow: View {
                 name
                     .frame(maxWidth: .infinity, alignment: .leading)
                 rowCounts
-                    .frame(width: PlanColumns.rows, alignment: .trailing)
+                    .frame(width: PlanColumns.rows(compact), alignment: .trailing)
                 HStack(spacing: 8) {
-                    TimeBar(total: fraction(node.actualTime), exclusive: hovered || expanded ? fraction(node.exclusiveTime) : nil, color: color)
-                        .frame(width: PlanColumns.bar, height: 5)
+                    if !compact {
+                        TimeBar(total: fraction(node.actualTime), exclusive: hovered || expanded ? fraction(node.exclusiveTime) : nil, color: color)
+                            .frame(width: PlanColumns.bar, height: 5)
+                    }
                     Text(node.actualTime.map(Numbers.ms) ?? "—")
                         .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         .foregroundStyle(Theme.text)

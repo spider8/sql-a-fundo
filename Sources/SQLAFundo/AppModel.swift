@@ -12,7 +12,9 @@ final class AppModel {
     let info: DatabaseInfo
     let catalog: Catalog
     let db: DatabaseService
-    let progress = ProgressStore()
+    let progress: ProgressStore
+    /// `-test starter`, `-test solution` ou `-test <arquivo.sql>` na linha de comando.
+    private let launchTest = UserDefaults.standard.string(forKey: "test")
     /// Estado das telas do laboratório, dividido entre a tela e o painel lateral dela.
     let queryEditor = QueryEditorModel()
     let planLab = PlanLab()
@@ -34,6 +36,25 @@ final class AppModel {
         }
         catalog = Catalog(guide: guide)
         db = DatabaseService(info: info)
+        // Com `-test`, o progresso vai para um arquivo temporário: a conferência não mexe no do aluno.
+        progress = launchTest == nil
+            ? ProgressStore()
+            : ProgressStore(url: FileManager.default.temporaryDirectory.appendingPathComponent("sql-a-fundo-\(UUID().uuidString).json"))
+    }
+
+    /// Com `-test` e um exercício aberto por `-route`, roda os testes com aquele código assim que
+    /// o banco sobe. Serve para conferir o painel de testes sem clicar.
+    func runLaunchTest(on route: Route) {
+        guard let launchTest, case .exercise(let id) = route, let exercise = book.exercise(id: id) else { return }
+        let session = session(for: exercise)
+        switch launchTest {
+        case "starter": session.resetToStarter()
+        case "solution": session.loadSolution()
+        default:
+            guard let code = try? String(contentsOfFile: launchTest, encoding: .utf8) else { return }
+            session.code = code
+        }
+        session.runTests()
     }
 
     func session(for exercise: Exercise) -> ExerciseSession {

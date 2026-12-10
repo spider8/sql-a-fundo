@@ -97,8 +97,8 @@ private struct Breadcrumb: View {
                 Image(systemName: "chevron.compact.right").foregroundStyle(Theme.tertiary).accessibilityHidden(true)
             }
             Text(app.title(of: route)).fontWeight(.semibold)
-            if let n = app.catalog.position(of: route) {
-                Text("\(n) de \(app.catalog.sequence.count)")
+            if let position = app.catalog.position(of: route) {
+                Text("\(position.index) de \(position.count)")
                     .foregroundStyle(Theme.secondary)
                     .monospacedDigit()
                     .padding(.leading, 4)
