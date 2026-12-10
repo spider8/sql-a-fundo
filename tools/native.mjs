@@ -362,6 +362,73 @@ export const corrections = [
     find: "a ordem física muda com <code>VACUUM</code>, com <code>UPDATE</code>s na tabela de origem,",
     replace: "a ordem física muda com <code>UPDATE</code>s na tabela de origem (e com o espaço que o <code>VACUUM</code> libera para as próximas escritas),",
   },
+  // ---- c07: hashed SubPlan, CTE materializada, Eletrônicos, cidades, termo recursivo e memória da recursão ----
+  {
+    find: "Funciona bem enquanto a hash cabe em <code>work_mem</code>. Se o planner estimar que não cabe",
+    replace: "Funciona bem enquanto a hash cabe em <code>work_mem</code> × <code>hash_mem_multiplier</code>. Se o planner estimar que não cabe",
+  },
+  {
+    find: "O resultado materializado não tem índices nem estatísticas de coluna, então joins sobre um <code>CTE Scan</code> são planejados com estimativas genéricas.",
+    replace: "O resultado materializado não tem índices, e filtros de fora não entram nele. Até o PostgreSQL 16 também não havia estatísticas de coluna, e joins sobre um <code>CTE Scan</code> eram planejados com estimativas genéricas; desde o 17, o planner aproveita as estatísticas da coluna de origem quando a coluna da CTE é uma referência simples a ela.",
+  },
+  {
+    find: "Categorias sem produto direto (Eletrônicos tem só o Kindle; Casa, Livros e Computadores não têm nenhum) somem por causa do <code>CROSS JOIN</code>, que é o pedido.",
+    replace: "Categorias sem produto direto (Casa, Livros e Computadores) somem por causa do <code>CROSS JOIN</code>, que é o pedido; Eletrônicos aparece com uma linha só, porque tem só o Kindle.",
+  },
+  {
+    find: "Com 12 cidades é instantâneo.",
+    replace: "Com 11 cidades é instantâneo.",
+  },
+  {
+    find: "<li>Agregados e <code>GROUP BY</code> sobre a autorreferência (<code>42P19</code>): o agregado veria só uma iteração, não o conjunto.</li>",
+    replace: "<li>Funções de agregação sobre a autorreferência (<code>42P19</code>): o agregado veria só uma iteração, não o conjunto. <code>GROUP BY</code> sem agregado, <code>DISTINCT</code> e window functions são aceitos, e também só enxergam as linhas da iteração.</li>",
+  },
+  {
+    find: "<li><code>ORDER BY</code>, <code>LIMIT</code> e <code>OFFSET</code> no termo recursivo (<code>0A000</code>, não implementado).</li>",
+    replace: "<li><code>ORDER BY</code>, <code>LIMIT</code> e <code>OFFSET</code> escritos depois do termo recursivo sem parênteses (<code>0A000</code>, não implementado): ali eles pertencem à união inteira. Com o termo recursivo entre parênteses são aceitos, e valem para as linhas de cada iteração.</li>",
+  },
+  {
+    find: "O termo recursivo não pode agregar, ordenar, limitar nem referenciar a CTE em subconsulta ou outer join.",
+    replace: "O termo recursivo não pode usar funções de agregação nem referenciar a CTE em subconsulta ou outer join; <code>ORDER BY</code> e <code>LIMIT</code> só entre parênteses.",
+  },
+  {
+    find: "Com <code>UNION ALL</code>, o PostgreSQL só precisa guardar a working table atual e a intermediária; o resultado acumulado vai sendo entregue para cima. Com <code>UNION</code>, ele também mantém uma tabela hash com <strong>todas</strong> as linhas já produzidas, para descartar duplicatas: a memória cresce com o resultado inteiro, e se passar de <code>work_mem</code> a recursão fica mais lenta.",
+    replace: "Com <code>UNION ALL</code>, o nó <code>Recursive Union</code> só precisa guardar a working table atual e a intermediária; o resultado vai sendo entregue para cima, onde o <code>CTE Scan</code> o acumula inteiro (em memória até <code>work_mem</code>, depois em disco). Com <code>UNION</code>, o <code>Recursive Union</code> também mantém uma tabela hash com <strong>todas</strong> as linhas já produzidas, para descartar duplicatas: ela fica em memória e cresce com o resultado inteiro, sem respeitar <code>work_mem</code>.",
+  },
+  // ---- c08: ilhas do exemplo, dense_rank e a versão da Run Condition ----
+  {
+    find: "Os primeiros dias de janeiro têm buracos entre si, e cada um ganha uma chave <code>ilha</code> diferente.",
+    replace: "Nos primeiros dias de janeiro as ilhas são curtas (4 e 5, 7, 10, 12 e 13, 17 a 19): a chave <code>ilha</code> muda a cada buraco.",
+  },
+  {
+    find: "Outra opção é trocar <code>row_number</code> por <code>dense_rank</code> sobre os pedidos brutos.",
+    replace: "Outra opção é trocar <code>row_number</code> por <code>dense_rank</code> sobre os pedidos brutos e contar <code>count(DISTINCT mes)</code> por ilha, em vez de <code>count(*)</code>.",
+  },
+  {
+    find: "<code>count(…)</code> (e também <code>ntile</code>, <code>percent_rank</code> e <code>cume_dist</code>), funções monotônicas,",
+    replace: "<code>count(…)</code> (e, desde o 16, também <code>ntile</code>, <code>percent_rank</code> e <code>cume_dist</code>), funções monotônicas,",
+  },
+  // ---- c09: o plano com pouca memória, SetOp, as cinco formas e a resolução de tipos do VALUES ----
+  {
+    find: "<pre class=\"x-src\">SET LOCAL work_mem = '256kB';\nEXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)\nSELECT usuario_id FROM acessos_app\nUNION\nSELECT usuario_id FROM acessos_web;</pre></div>\n\n<p>Agora o nó mostra mais de um <code>Batch</code> e uma linha de <code>Disk Usage</code>: parte da tabela hash foi para arquivos temporários e voltou.",
+    replace: "<pre class=\"x-src\">SET LOCAL work_mem = '256kB';\nSET LOCAL enable_sort = off;   -- sem isto o planner troca o hash por ordenação em disco\nEXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)\nSELECT usuario_id FROM acessos_app\nUNION\nSELECT usuario_id FROM acessos_web;</pre></div>\n\n<p>Agora o nó mostra mais de um <code>Batch</code> e uma linha de <code>Disk Usage</code>: parte da tabela hash foi para arquivos temporários e voltou. (Com tão pouca memória, o planner preferiria ordenar cada ramo em disco e deduplicar com <code>Unique</code>; o <code>enable_sort = off</code> está ali para manter o hash à vista.)",
+  },
+  {
+    find: "Os dois ramos são sempre lidos por inteiro e depois combinados.",
+    replace: "Os dois ramos são lidos por inteiro e depois combinados (o PostgreSQL 18 só deixa de ler o lado direito quando o esquerdo não devolve nenhuma linha).",
+  },
+  {
+    find: "Há quatro jeitos comuns de escrever isso",
+    replace: "Há cinco jeitos comuns de escrever isso",
+  },
+  {
+    find: "<div class=\"x-title\">As quatro formas lado a lado</div>",
+    replace: "<div class=\"x-title\">As cinco formas lado a lado</div>",
+  },
+  {
+    find: "A resolução de tipos de cada coluna é exatamente a do <code>UNION</code>: um <code>VALUES</code> com várias linhas é, semanticamente, um <code>UNION ALL</code> de <code>SELECT</code>s de uma linha.",
+    replace: "A resolução de tipos de cada coluna segue as regras do <code>UNION</code>, com uma diferença: o <code>VALUES</code> olha todas as linhas da coluna de uma vez, e o <code>UNION</code> resolve par a par. <code>VALUES (NULL), (NULL), (1)</code> funciona; a cadeia de <code>UNION ALL</code> equivalente cai na armadilha dos três ramos.",
+  },
 ];
 
 export function adapt(html) {
