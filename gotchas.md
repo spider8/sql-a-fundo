@@ -105,6 +105,16 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
   `editor`, `plan`, `concurrency`, `schema`. Com `-anchor c01-3` (seção) ou `-anchor c01-e3`
   (exemplo, exercício ou pergunta) o capítulo rola até lá. `-appearance light|dark|light-hc|dark-hc`
   força a aparência; `-window 1160x680` abre no tamanho mínimo.
+- `-test` mostra o que pedia clique, sem tocar no progresso do aluno (ele vai para um arquivo
+  temporário): num exercício, `-test starter|solution|arquivo.sql` roda os testes; no editor,
+  `-test run` executa; no lab de concorrência, `-test 4` anda quatro passos. As capturas do
+  README saem assim, no escuro, com `-window 1440x900`, reduzidas para 1440 de largura.
+- **A sequência de leitura não é a lista de capítulos.** Ela inclui o Plano e a Concorrência
+  (⌘→ passa por eles), e a barra dizia "15 de 35" enquanto as Boas-vindas diziam 33. O "N de M"
+  conta só capítulos.
+- **Coluna de largura fixa numa tabela esmaga a coluna flexível na janela mínima.** Na árvore
+  de planos o nome do nó virava "H…"; abaixo de 520 pt a barra de tempo sai e a coluna de
+  linhas encolhe.
 - **O mínimo da janela é a soma das colunas.** Barra lateral (ideal 260) + conteúdo (mínimo 560) +
   painel (ideal 340) = 1160. Com `minWidth: 1100` o SwiftUI não encolhia nada: empurrava 30 pt da
   barra lateral para fora da janela. Um `HStack` de controles com `.fixedSize()` mais largo que a

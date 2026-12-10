@@ -97,7 +97,7 @@ git clone https://github.com/spider8/sql-a-fundo.git
 cd sql-a-fundo && ./build.sh run
 ```
 
-O `build.sh` compila em release e monta `build/SQL a fundo.app`. Com `run`, ele também abre o app. Dá para abrir direto numa tela, por exemplo `./build.sh run -route chapter:c15` ou `-route plan`, forçar a aparência com `-appearance light` e o tamanho da janela com `-window 1160x680` (o mínimo).
+O `build.sh` compila em release e monta `build/SQL a fundo.app`. Com `run`, ele também abre o app. Dá para abrir direto numa tela, por exemplo `./build.sh run -route chapter:c15` ou `-route plan`, forçar a aparência com `-appearance light` e o tamanho da janela com `-window 1160x680` (o mínimo). `-test` abre a tela já em uso, com o progresso num arquivo temporário: `-route exercise:estoque-baixo -test solution` (ou `starter`, ou um arquivo `.sql`) roda os testes, `-route editor -test run` executa a consulta e `-route concurrency -test 4` anda quatro passos do roteiro.
 
 Na primeira vez, o app cria um cluster próprio em `~/Library/Application Support/SQLaFundo`. O servidor escuta só num socket Unix, sem porta TCP, e não interfere em outro Postgres que você tenha instalado. Depois ele carrega o banco `loja` e as extensões, mostrando o progresso na barra. Ao fechar o app, o servidor é desligado.
 

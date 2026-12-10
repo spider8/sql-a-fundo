@@ -9,6 +9,8 @@
 #   ./build.sh run -window 1160x680     a janela num tamanho (nunca abaixo do mínimo)
 #   ./build.sh run -route exercise:estoque-baixo -test solution   roda os testes com a solução
 #                                       (ou starter, ou um arquivo .sql), sem tocar no progresso
+#   ./build.sh run -route editor -test run          executa a consulta do editor
+#   ./build.sh run -route concurrency -test 4       anda quatro passos do roteiro
 set -euo pipefail
 cd "$(dirname "$0")"
 

@@ -47,7 +47,7 @@ struct SQLAFundoApp: App {
                 .task {
                     delegate.app = app
                     await app.db.start()
-                    app.runLaunchTest(on: navigator.route)
+                    await app.runLaunchTest(on: navigator.route)
                 }
                 .onChange(of: navigator.route, initial: true) { _, route in app.progress.visit(route) }
         }

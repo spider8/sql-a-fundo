@@ -42,19 +42,35 @@ final class AppModel {
             : ProgressStore(url: FileManager.default.temporaryDirectory.appendingPathComponent("sql-a-fundo-\(UUID().uuidString).json"))
     }
 
-    /// Com `-test` e um exercício aberto por `-route`, roda os testes com aquele código assim que
-    /// o banco sobe. Serve para conferir o painel de testes sem clicar.
-    func runLaunchTest(on route: Route) {
-        guard let launchTest, case .exercise(let id) = route, let exercise = book.exercise(id: id) else { return }
-        let session = session(for: exercise)
-        switch launchTest {
-        case "starter": session.resetToStarter()
-        case "solution": session.loadSolution()
+    /// Com `-test`, a tela aberta por `-route` já aparece em uso assim que o banco sobe, para
+    /// conferi-la sem clicar: num exercício, os testes rodam com aquele código; no editor, a
+    /// consulta é executada; no lab de concorrência, `-test 4` anda quatro passos do roteiro.
+    func runLaunchTest(on route: Route) async {
+        guard let launchTest else { return }
+        switch route {
+        case .exercise(let id):
+            guard let exercise = book.exercise(id: id) else { return }
+            let session = session(for: exercise)
+            switch launchTest {
+            case "starter": session.resetToStarter()
+            case "solution": session.loadSolution()
+            default:
+                guard let code = try? String(contentsOfFile: launchTest, encoding: .utf8) else { return }
+                session.code = code
+            }
+            session.runTests()
+        case .editor:
+            await queryEditor.execute(progress.editor ?? QueryEditorModel.defaultText, db: db)
+        case .concurrency:
+            concurrencyLab.bind(db)
+            for _ in 0..<(Int(launchTest) ?? 0) {
+                // Um passo só sai quando o anterior respondeu ou ficou esperando um lock.
+                for _ in 0..<40 where !concurrencyLab.canStep { try? await Task.sleep(for: .milliseconds(100)) }
+                concurrencyLab.step()
+            }
         default:
-            guard let code = try? String(contentsOfFile: launchTest, encoding: .utf8) else { return }
-            session.code = code
+            break
         }
-        session.runTests()
     }
 
     func session(for exercise: Exercise) -> ExerciseSession {
