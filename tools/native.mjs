@@ -486,6 +486,57 @@ export const corrections = [
     find: "toda <code>PRIMARY KEY</code> e toda constraint <code>UNIQUE</code> é implementada por um índice B-tree único, criado automaticamente com o nome da constraint.",
     replace: "toda <code>PRIMARY KEY</code> e toda constraint <code>UNIQUE</code> é implementada por um índice B-tree único, criado automaticamente com o nome da constraint (a exceção são as chaves temporais <code>WITHOUT OVERLAPS</code> do PostgreSQL 18, que usam GiST).",
   },
+  // ---- c15: letras de stxkind, Incremental Sort é um nó, auto_explain.log_format ----
+  {
+    find: "(d = dependencies, f = ndistinct, m = mcv)",
+    replace: "(d = ndistinct, f = dependencies, m = mcv)",
+  },
+  {
+    find: "guarda os tipos como letras (<code>d</code>, <code>m</code>)",
+    replace: "guarda os tipos como letras (<code>f</code> de dependências funcionais, <code>m</code> de MCV; <code>d</code> é ndistinct)",
+  },
+  {
+    find: "<li><code>Incremental Sort</code>: a entrada já está ordenada por um prefixo da chave (<code>Presorted Key</code>); ordena só grupos com prefixo igual.</li>",
+    replace: "<li><code>Incremental Sort</code> não é um método do <code>Sort</code>, é outro nó: a entrada já está ordenada por um prefixo da chave (<code>Presorted Key</code>), e ele ordena só grupos com prefixo igual, mostrando o método usado em cada grupo.</li>",
+  },
+  {
+    find: "faz com <code>log_format = json</code>)",
+    replace: "faz com <code>auto_explain.log_format = json</code>)",
+  },
+  // ---- c16: contraexemplo da divisão inteira, vendas do usuário 42, ILIKE, página do OFFSET, coluna renomeada, o que muda reltuples ----
+  {
+    find: "<code>x * 2 &gt; 7</code> com <code>x int</code> não é o mesmo que <code>x &gt; 7 / 2</code> (que é <code>x &gt; 3</code>).",
+    replace: "<code>x * 2 &gt;= 7</code> com <code>x int</code> não é o mesmo que <code>x &gt;= 7 / 2</code> (que é <code>x &gt;= 3</code>, e deixa passar o 3).",
+  },
+  {
+    find: "O resultado começa com as três vendas mais antigas do usuário 42",
+    replace: "O resultado começa com as duas vendas mais antigas do usuário 42",
+  },
+  {
+    find: "tempo de leitura/escrita em blk_read_time etc.",
+    replace: "tempo de leitura/escrita em shared_blk_read_time etc.",
+  },
+  {
+    find: "<code>ILIKE</code> com B-tree nunca funciona (repare que o planner não tenta).",
+    replace: "<code>ILIKE</code> com B-tree não funciona quando o prefixo tem letras, que é o caso comum (repare que o planner não tenta); só um prefixo sem letras, como <code>'123%'</code>, é aproveitado.",
+  },
+  {
+    find: "Para a página 5.000 de 20 itens, o banco gera 100.020 linhas",
+    replace: "Para a página 5.001 de 20 itens, o banco gera 100.020 linhas",
+  },
+  {
+    find: "Esses números só mudam com <code>ANALYZE</code> (manual ou do autovacuum).",
+    replace: "As estatísticas de coluna só mudam com <code>ANALYZE</code> (manual ou do autovacuum); <code>reltuples</code> e <code>relpages</code> também são atualizados por <code>VACUUM</code> e <code>CREATE INDEX</code>.",
+  },
+  // ---- c17: o Vitess divide faixas, não move shards lógicos fixos ----
+  {
+    find: "sistemas como Citus e Vitess usam uma variação mais simples e igualmente eficaz:",
+    replace: "sistemas como o Citus (e o Redis Cluster, com seus 16.384 slots) usam uma variação mais simples e igualmente eficaz:",
+  },
+  {
+    find: "sem recalcular o hash de nenhuma chave.</p>\n\n<h3>Citus: sharding dentro do PostgreSQL",
+    replace: "sem recalcular o hash de nenhuma chave. O Vitess segue outro caminho: os shards são faixas do espaço de chaves, e crescer é dividir uma faixa em duas, copiando os dados com o sistema no ar.</p>\n\n<h3>Citus: sharding dentro do PostgreSQL",
+  },
 ];
 
 export function adapt(html) {
