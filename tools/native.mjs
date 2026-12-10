@@ -468,6 +468,24 @@ export const corrections = [
     find: "Com um termo como <code>x'; DROP TABLE clientes; --</code>, o estrago depende dos privilégios do usuário que executa.",
     replace: "Nesta função o estrago fica no alcance de um <code>SELECT</code> (ler o que não devia, inclusive de outras tabelas com <code>UNION</code>), porque <code>RETURN QUERY EXECUTE</code> recusa mais de um comando. Numa aplicação que concatena e manda o texto direto, um termo como <code>x'; DROP TABLE clientes; --</code> executa, e o estrago depende dos privilégios do usuário.",
   },
+  // ---- c12: quais comentários órfãos a FK impediria; jsonpath de faixa não usa GIN ----
+  {
+    find: "Com FK, os dois primeiros casos teriam sido impedidos (ou tratados com <code>ON DELETE</code>), e o terceiro não teria como ser digitado.",
+    replace: "Com FK, o primeiro e o terceiro casos teriam sido impedidos (ou tratados com <code>ON DELETE</code>), e o segundo não teria como ser digitado.",
+  },
+  {
+    find: "ou, tipada e indexável, <code>WHERE atributos @? '$.ram_gb ? (@ &gt;= 16)'</code>.",
+    replace: "ou, tipada, <code>WHERE atributos @? '$.ram_gb ? (@ &gt;= 16)'</code> (o índice GIN só aproveita JSON path de igualdade; para faixa, o índice certo é um B-tree em <code>((atributos-&gt;&gt;'ram_gb')::int)</code>).",
+  },
+  // ---- c14: índice COLLATE "C" atende o LIKE sem mudar a consulta; chaves WITHOUT OVERLAPS usam GiST ----
+  {
+    find: "Mas aí a consulta também precisa dizer <code>email COLLATE \"C\" LIKE …</code> para casar com o índice, porque a expressão indexada é <code>email COLLATE \"C\"</code>, não <code>email</code>. Com <code>text_pattern_ops</code> a consulta não muda, e é por isso que ela é a resposta usual.",
+    replace: "Para o <code>LIKE</code> com prefixo a consulta também não muda: o planner olha a collation do índice, não a da expressão. A diferença aparece nas outras comparações: esse índice só atende <code>=</code>, <code>&lt;</code>, <code>&gt;</code> e <code>ORDER BY</code> se a consulta disser <code>email COLLATE \"C\"</code>, e o de <code>text_pattern_ops</code> atende a igualdade, mas nunca faixa nem ordenação.",
+  },
+  {
+    find: "toda <code>PRIMARY KEY</code> e toda constraint <code>UNIQUE</code> é implementada por um índice B-tree único, criado automaticamente com o nome da constraint.",
+    replace: "toda <code>PRIMARY KEY</code> e toda constraint <code>UNIQUE</code> é implementada por um índice B-tree único, criado automaticamente com o nome da constraint (a exceção são as chaves temporais <code>WITHOUT OVERLAPS</code> do PostgreSQL 18, que usam GiST).",
+  },
 ];
 
 export function adapt(html) {
