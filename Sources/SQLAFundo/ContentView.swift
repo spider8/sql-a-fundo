@@ -18,7 +18,10 @@ struct ContentView: View {
         }
         // Aplicado ao split view, e não ao detalhe, o painel vira uma coluna de altura total em
         // vidro, com a sua parte da barra de ferramentas por cima, como no app de referência.
-        .inspector(isPresented: Binding(get: { showInspector && !welcome }, set: { showInspector = $0 })) {
+        // Nas Boas-vindas o painel some sem que a preferência mude: o SwiftUI devolve `false` ao
+        // binding nessa hora, e gravá-lo deixava o painel fechado em todas as outras telas. A
+        // rota é lida na hora: quem recebe o `false` é o binding criado antes da troca de tela.
+        .inspector(isPresented: Binding(get: { showInspector && !welcome }, set: { if nav.route != .welcome { showInspector = $0 } })) {
             InspectorView(route: nav.route)
                 .inspectorColumnWidth(min: 280, ideal: 340, max: 460)
                 .background { BehindWindowMaterial().ignoresSafeArea() }
