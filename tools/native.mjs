@@ -109,10 +109,10 @@ export const adaptations = [
     replace: 'O app manda os exemplos pelo protocolo simples, então <code>$1</code> solto não significa nada para o servidor:',
   },
   {
-    find: 'Na máquina em que este capítulo foi escrito: cerca de 3 ms',
-    replace: 'No ambiente em que este capítulo foi escrito (um PostgreSQL compilado para WebAssembly, mais lento que o do app): cerca de 3 ms',
+    find: "Na máquina em que este capítulo foi escrito: cerca de 3 ms com 6 tabelas, perto de 200 ms com 9 e quase 300 ms com 10, contra uns 30 ms com GEQO para as mesmas 10.",
+    replace: "No PostgreSQL do app, numa máquina recente: cerca de 1,5 ms com 6 tabelas, perto de 20 ms com 9 e quase 40 ms com 10, contra uns 5 ms com GEQO para as mesmas 10.",
   },
-  { find: 'e com 14 o PGlite ficou sem memória', replace: 'e com 14 faltou memória' },
+  { find: "Com 12 tabelas nesse formato e GEQO desligado, passou de 3 segundos só para planejar, e com 14 o PGlite ficou sem memória.", replace: "Cada tabela a mais nesse formato multiplica o tempo, e com 12 ou 14 o planejamento sozinho passa a custar mais que a maioria das consultas." },
   { find: '(num servidor com JIT, um backend LLVM pode compilar isso para código nativo; o PGlite não tem JIT)', replace: '(num servidor com JIT, um backend LLVM pode compilar isso para código nativo; o app roda com <code>jit = off</code>)' },
   {
     find: 'Com uma conexão só, a sua sessão aparece sempre como <code>active</code> (você está consultando).',
@@ -607,6 +607,57 @@ export const corrections = [
   {
     find: "Numa tabela minúscula, como <code>contas</code>, o planner faria Seq Scan e o lock já nasceria na relação inteira.",
     replace: "Quando o plano é Seq Scan (um filtro sem índice, como <code>SELECT * FROM contas WHERE saldo &gt; 0</code>), o lock já nasce na relação inteira.",
+  },
+  // ---- c21: o app é um servidor com vários processos; tipos preferidos; tamanho da gramática ----
+  {
+    find: "Aqui aparece uma linha só. O <code>max_connections</code> existe, mas é a configuração de um servidor que este processo nunca vai ser.",
+    replace: "O servidor do app mostra quase todos; falta o <code>autovacuum launcher</code>, porque o autovacuum está desligado de propósito, e aparecem os <code>io worker</code> do PostgreSQL 18. O <code>max_connections</code> é o teto de conexões desse servidor.",
+  },
+  {
+    find: "na categoria <code>N</code> (numérica) o preferido é <code>float8</code>; na <code>S</code> (string), <code>text</code>.",
+    replace: "na categoria <code>N</code> (numérica) os preferidos são <code>float8</code> e <code>oid</code>, e só o primeiro tem <code>round</code>; na <code>S</code> (string), <code>text</code>.",
+  },
+  {
+    find: "um parser LALR(1) com algumas centenas de regras)",
+    replace: "um parser LALR(1) com centenas de não-terminais e milhares de regras)",
+  },
+  // ---- c22: limites que eram do ambiente de origem, t_hoff com nulos, tamanho do anel de leitura ----
+  {
+    find: "Este ambiente tem limites: um único backend sem checkpointer, bgwriter, walwriter nem autovacuum; <code>fsync</code> desligado; sem <code>lz4</code> e sem <code>pg_freespacemap</code>. As estruturas em disco e na memória são as mesmas de um servidor.",
+    replace: "O servidor do app tem duas diferenças para um de produção: o autovacuum fica desligado de propósito, para os exemplos darem sempre o mesmo resultado, e a extensão <code>pg_freespacemap</code> não está instalada. O resto (checkpointer, background writer, walwriter, <code>fsync</code> ligado, <code>lz4</code>) é o de qualquer servidor.",
+  },
+  {
+    find: "(24 sem nulos, 32 com até 72 colunas…)",
+    replace: "(24 sem nulos ou até 8 colunas, 32 com nulos até 72 colunas…)",
+  },
+  {
+    find: "5.200 páginas lidas, algumas dezenas no cache",
+    replace: "5.200 páginas lidas, pouco mais de cem no cache",
+  },
+  {
+    find: "(<code>BAS_BULKREAD</code>, 256 KB, um pouco mais quando a leitura é combinada)",
+    replace: "(<code>BAS_BULKREAD</code>, 256 KB mais uma folga para as leituras combinadas; neste servidor, pouco mais de 1 MB)",
+  },
+  // ---- c24: Materialize não é bloqueante; números de memória medidos no app ----
+  {
+    find: "  <li><code>Materialize</code>: guarda a saída do filho para reler várias vezes.</li>\n",
+    replace: "",
+  },
+  {
+    find: "<p>Esses nós <strong>materializam</strong> e quebram o pipeline.",
+    replace: "<p>Esses nós <strong>materializam</strong> e quebram o pipeline. (O nó <code>Materialize</code>, apesar do nome, não entra na lista: ele repassa cada linha assim que a lê e guarda uma cópia para as releituras.)",
+  },
+  {
+    find: "Sort, Hash, HashAggregate, Materialize e bitmaps têm startup alto",
+    replace: "Sort, Hash, HashAggregate e bitmaps têm startup alto",
+  },
+  {
+    find: "ficou por volta de 94 kB: dentro dos 128 kB de <code>hash_mem</code>.",
+    replace: "ficou por volta de 164 kB, um pouco acima dos 128 kB de <code>hash_mem</code>: o limite não é rígido, e o número inclui o array de buckets.",
+  },
+  {
+    find: "(cerca de 12 MB), quase o dobro dos 6,6 MB",
+    replace: "(cerca de 14 MB), pouco mais que o dobro dos 6,6 MB",
   },
 ];
 
