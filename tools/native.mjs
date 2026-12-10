@@ -537,6 +537,77 @@ export const corrections = [
     find: "sem recalcular o hash de nenhuma chave.</p>\n\n<h3>Citus: sharding dentro do PostgreSQL",
     replace: "sem recalcular o hash de nenhuma chave. O Vitess segue outro caminho: os shards são faixas do espaço de chaves, e crescer é dividir uma faixa em duas, copiando os dados com o sistema no ar.</p>\n\n<h3>Citus: sharding dentro do PostgreSQL",
   },
+  // ---- c18: fsync religado não sincroniza o que passou, sobras de conexão única, READ ONLY no meio da transação ----
+  {
+    find: "volte para <code>on</code> e rode <code>CHECKPOINT</code> (ou reinicie) para garantir que tudo foi para o disco.",
+    replace: "volte para <code>on</code> e force o sistema a gravar tudo (<code>initdb --sync-only</code> no diretório de dados, <code>sync</code> ou reiniciar a máquina): um <code>CHECKPOINT</code> depois só sincroniza o que for alterado dali em diante.",
+  },
+  {
+    find: "fsync = off durante a carga, depois on + checkpoint",
+    replace: "fsync = off durante a carga, depois on + initdb --sync-only",
+  },
+  {
+    find: "Perder os últimos centésimos de segundo de cliques",
+    replace: "Perder os últimos décimos de segundo de cliques",
+  },
+  {
+    find: "Aqui só existe uma conexão, então <code>xmin</code> e <code>xmax</code> coincidem e a lista está vazia.",
+    replace: "Se nenhuma outra transação estiver escrevendo neste momento, <code>xmin</code> e <code>xmax</code> coincidem e a lista está vazia.",
+  },
+  {
+    find: "Aqui não há outras transações, então o snapshot seguro é imediato;",
+    replace: "Sem outra transação serializável de escrita em andamento, o snapshot seguro é imediato;",
+  },
+  {
+    find: "o mesmo vale para <code>READ ONLY</code> e <code>DEFERRABLE</code>.",
+    replace: "o mesmo vale para <code>DEFERRABLE</code> e para voltar a <code>READ WRITE</code> (ligar <code>READ ONLY</code> pode ser feito a qualquer momento).",
+  },
+  // ---- c19: catalog_xmin só segura os catálogos; o HOT é decidido por UPDATE; sobra de sessão única ----
+  {
+    find: "Um replication slot lógico cujo consumidor está desligado.",
+    replace: "Um replication slot físico cujo <code>xmin</code> ficou parado porque a réplica saiu do ar.",
+  },
+  {
+    find: "o slot mantém <code>catalog_xmin</code> (e, se for físico com feedback, <code>xmin</code>).",
+    replace: "o slot físico mantém o <code>xmin</code> que a réplica informou por último (um slot lógico parado só tem <code>catalog_xmin</code>, que segura os catálogos e o WAL, não as tabelas comuns).",
+  },
+  {
+    find: "<li>o <code>xmin</code> e o <code>catalog_xmin</code> de cada replication slot;</li>",
+    replace: "<li>o <code>xmin</code> de cada replication slot (o <code>catalog_xmin</code> dos slots lógicos segura só as tabelas de catálogo);</li>",
+  },
+  {
+    find: "-- 3. pg_replication_slots: slot inativo com xmin/catalog_xmin antigo.",
+    replace: "-- 3. pg_replication_slots: slot inativo com xmin antigo (catalog_xmin antigo prende só os catálogos e o WAL).",
+  },
+  {
+    find: "desliga o HOT para a tabela toda.",
+    replace: "tira o HOT de todo <code>UPDATE</code> que mexe nela; se quase todo <code>UPDATE</code> mexe, como em <code>updated_at</code>, a tabela fica sem HOT.",
+  },
+  {
+    find: "Um índice numa coluna “quente” desliga o HOT da tabela.",
+    replace: "Um índice numa coluna “quente” tira o HOT de todo <code>UPDATE</code> que a altera.",
+  },
+  {
+    find: "aqui ele é praticamente o próximo xid, porque não existe outra sessão.",
+    replace: "aqui ele é praticamente o próximo xid, porque nenhuma outra sessão segura um snapshot ou um xid antigo.",
+  },
+  // ---- c20: a validação da FK não trava linhas do pai; tabelas sem ANALYZE não caem em Seq Scan ----
+  {
+    find: "o <code>RowShareLock</code> em <code>pais</code> vem da consulta de validação, que trava os pais com <code>FOR KEY SHARE</code>.)",
+    replace: "o <code>RowShareLock</code> em <code>pais</code> é pego pelo próprio <code>ALTER TABLE</code> para a consulta de validação, um anti-join que não trava linha nenhuma.)",
+  },
+  {
+    find: "Faça a mesma leitura em <code>jobs</code>, com 10 linhas: o planner prefere Seq Scan e você recebe um único lock de <code>relation</code>, ou seja, para o SSI a busca “por intervalo” virou uma leitura da tabela inteira.",
+    replace: "Leia agora <code>jobs</code> por uma coluna sem índice (<code>WHERE worker IS NULL</code>): o plano é Seq Scan e você recebe um único lock de <code>relation</code>, ou seja, para o SSI o filtro virou uma leitura da tabela inteira.",
+  },
+  {
+    find: "garante que a busca pela PK use o índice.",
+    replace: "tem linhas suficientes para que três ids vizinhos caiam na mesma página do heap.",
+  },
+  {
+    find: "Numa tabela minúscula, como <code>contas</code>, o planner faria Seq Scan e o lock já nasceria na relação inteira.",
+    replace: "Quando o plano é Seq Scan (um filtro sem índice, como <code>SELECT * FROM contas WHERE saldo &gt; 0</code>), o lock já nasce na relação inteira.",
+  },
 ];
 
 export function adapt(html) {
