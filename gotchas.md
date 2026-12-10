@@ -134,3 +134,9 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
   light-hc`: o azul da seleção escurece e a borda suave de rolagem some. Ícones e selos com
   cor do app na barra lateral usam `rowTint`, que fica branco na linha selecionada
   (`backgroundProminence == .increased`).
+
+- **No escuro com "Aumentar contraste"**, o sistema deixa texto e ícone da linha selecionada num
+  azul-claro apagado. Todo rótulo de linha da barra lateral leva `whiteWhenSelected()`, e o
+  ícone também: ele não herda o estilo do `Label`, nem obedece a `.tint`. Fora da seleção o
+  modificador não mexe em nada, para a cor do sistema continuar valendo. Só se vê com o
+  sistema da VM no escuro; `-appearance dark` sozinho mostra o mesmo defeito.
