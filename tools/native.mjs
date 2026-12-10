@@ -429,6 +429,45 @@ export const corrections = [
     find: "A resolução de tipos de cada coluna é exatamente a do <code>UNION</code>: um <code>VALUES</code> com várias linhas é, semanticamente, um <code>UNION ALL</code> de <code>SELECT</code>s de uma linha.",
     replace: "A resolução de tipos de cada coluna segue as regras do <code>UNION</code>, com uma diferença: o <code>VALUES</code> olha todas as linhas da coluna de uma vez, e o <code>UNION</code> resolve par a par. <code>VALUES (NULL), (NULL), (1)</code> funciona; a cadeia de <code>UNION ALL</code> equivalente cai na armadilha dos três ramos.",
   },
+  // ---- c10: entregamos contém entrega; o PG 18 tem WITHOUT OVERLAPS ----
+  {
+    find: "não acha “entregamos”, acha “reentrega”",
+    replace: "não acha “entregue”, acha “reentrega”",
+  },
+  {
+    find: "Isso não dá para garantir com <code>CHECK</code> nem com trigger sem condição de corrida:",
+    replace: "Isso não dá para garantir com <code>CHECK</code>, nem com um trigger que só consulta a tabela, sem condição de corrida:",
+  },
+  {
+    find: "(com <code>btree_gist</code>) é a única forma sem corrida de impedir sobreposição; violação é <code>23P01</code>.",
+    replace: "(com <code>btree_gist</code>) é a forma declarativa de impedir sobreposição sem corrida; violação é <code>23P01</code>. O PG 18 trouxe o atalho do padrão: <code>UNIQUE (sala_id, periodo WITHOUT OVERLAPS)</code>.",
+  },
+  // ---- c11: o CASCADE do DROP não é exigido pelas FKs entre as tabelas listadas ----
+  {
+    find: "(necessário porque há FKs entre as tabelas)",
+    replace: "(aqui é só precaução: com as quatro tabelas no mesmo <code>DROP</code>, as FKs entre elas não impedem nada; ele seria necessário para derrubar uma delas sozinha)",
+  },
+  // ---- c13: unicidade na tabela particionada, float para numeric, MySQL 5.7 e o alcance da injeção ----
+  {
+    find: "e os ids passam a ser únicos na tabela inteira. Repare que a PK precisa incluir",
+    replace: "e os ids deixam de colidir entre anos, porque vêm de uma única identity (a PK só garante o par <code>(id, vendido_em)</code>). Repare que a PK precisa incluir",
+  },
+  {
+    find: "o PostgreSQL converte cada <code>float8</code> para o decimal mais curto que o representa (0.1 vira 0.1)",
+    replace: "o cast de <code>float8</code> para <code>numeric</code> arredonda para 15 dígitos significativos (0.1 vira 0.1), o que descarta o resíduo binário",
+  },
+  {
+    find: "um valor como <code>19.995</code> gravado em float pode virar 19.99 ou 20.00 dependendo da representação binária (19.995 é, em binário, um pouco menos que 19.995), e é melhor saber disso antes.",
+    replace: "um valor como <code>19.995</code> gravado em float vira 20.00 por este caminho (o cast para <code>numeric</code> descarta o resíduo binário e o <code>round</code> de <code>numeric</code> leva o meio para cima), mas pode virar 19.99 em quem arredonda o próprio float, e é melhor saber disso antes.",
+  },
+  {
+    find: "desligado (o padrão até a versão 5.7)",
+    replace: "desligado (o padrão até a versão 5.6; a 5.7 passou a ligá-lo)",
+  },
+  {
+    find: "Com um termo como <code>x'; DROP TABLE clientes; --</code>, o estrago depende dos privilégios do usuário que executa.",
+    replace: "Nesta função o estrago fica no alcance de um <code>SELECT</code> (ler o que não devia, inclusive de outras tabelas com <code>UNION</code>), porque <code>RETURN QUERY EXECUTE</code> recusa mais de um comando. Numa aplicação que concatena e manda o texto direto, um termo como <code>x'; DROP TABLE clientes; --</code> executa, e o estrago depende dos privilégios do usuário.",
+  },
 ];
 
 export function adapt(html) {
