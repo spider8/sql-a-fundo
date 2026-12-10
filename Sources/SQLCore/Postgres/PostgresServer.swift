@@ -81,9 +81,11 @@ public final class PostgresServer: Sendable {
             ("max_parallel_workers", "0"),
             ("max_parallel_workers_per_gather", "0"),
             ("wal_keep_size", "256MB"),
-            // O capítulo 6 diz que to_char(…, 'TMDy') sai em inglês; sem isto, o idioma viria do
-            // locale da máquina em que o initdb rodou.
+            // O guia diz que lc_time, lc_numeric e lc_monetary são C (capítulos 3, 6 e 13); sem
+            // isto, os três viriam do locale da máquina em que o initdb rodou.
             ("lc_time", "C"),
+            ("lc_numeric", "C"),
+            ("lc_monetary", "C"),
         ]
         let list = settings.map { "current_setting('\($0.0)')" }.joined(separator: ", ")
         let current = try admin.execNow("SELECT \(list)").result.rows.first ?? []

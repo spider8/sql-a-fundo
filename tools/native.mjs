@@ -336,6 +336,32 @@ export const corrections = [
     find: "ClickHouse e DuckDB têm índices esparsos (min/max por bloco), não B-trees por linha.",
     replace: "O índice principal do ClickHouse e os zonemaps do DuckDB são esparsos (uma entrada ou um min/max por bloco), feitos para pular blocos, não para achar uma linha.",
   },
+  // ---- c01: FKs da cliente 1, índice GIN que a loja não tem, DISTINCT e o que muda a ordem física ----
+  {
+    find: "<div class=\"x-hint\">Ela tem pedidos e indicou outros clientes.</div>",
+    replace: "<div class=\"x-hint\">Ela tem pedidos, avaliações e indicou outros clientes.</div>",
+  },
+  {
+    find: "Duas FKs protegem a cliente 1: <code>pedidos.cliente_id</code> e a autorreferência <code>clientes.indicado_por</code>.",
+    replace: "Três FKs protegem a cliente 1: <code>pedidos.cliente_id</code>, <code>avaliacoes.cliente_id</code> e a autorreferência <code>clientes.indicado_por</code>.",
+  },
+  {
+    find: "um array funciona bem (e tem índice GIN).",
+    replace: "um array funciona bem (e aceita índice GIN).",
+  },
+  {
+    find: "então <code>DISTINCT</code> sempre custa uma ordenação ou um hash:",
+    replace: "então <code>DISTINCT</code> quase sempre custa uma ordenação ou um hash (a exceção é a entrada já chegar ordenada de um índice):",
+  },
+  {
+    find: "com <code>VACUUM</code>, com reaproveitamento de espaço livre e com",
+    replace: "com <code>VACUUM FULL</code>, com o reaproveitamento do espaço que o <code>VACUUM</code> libera e com",
+  },
+  // ---- c03: o VACUUM comum não move linhas ----
+  {
+    find: "a ordem física muda com <code>VACUUM</code>, com <code>UPDATE</code>s na tabela de origem,",
+    replace: "a ordem física muda com <code>UPDATE</code>s na tabela de origem (e com o espaço que o <code>VACUUM</code> libera para as próximas escritas),",
+  },
 ];
 
 export function adapt(html) {
