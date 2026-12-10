@@ -129,3 +129,8 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
   as Boas-vindas, lendo `nav.route` na hora: quem recebe o `false` é o binding criado antes da
   troca de tela, e um `let welcome` capturado ainda vale `false`. Só apareceu clicando (na VM);
   as capturas por argumento passavam `-showInspector` e escondiam o defeito.
+
+- **Confira também com "Aumentar contraste" do sistema ligado**, não só com `-appearance
+  light-hc`: o azul da seleção escurece e a borda suave de rolagem some. Ícones e selos com
+  cor do app na barra lateral usam `rowTint`, que fica branco na linha selecionada
+  (`backgroundProminence == .increased`).

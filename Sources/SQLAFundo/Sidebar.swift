@@ -65,13 +65,13 @@ private struct SidebarSection: View {
                             if case .chapter(let id) = item.route, app.progress.state.visitedChapters.contains(id) {
                                 Image(systemName: "checkmark.seal.fill")
                                     .font(.system(size: 11))
-                                    .foregroundStyle(Theme.pass)
+                                    .rowTint(Theme.pass)
                                     .help("Lido")
                                     .accessibilityLabel("lido")
                             }
                         }
                     } icon: {
-                        Image(systemName: item.symbol).foregroundStyle(section.color)
+                        Image(systemName: item.symbol).rowTint(section.color)
                     }
                 }
             }
@@ -106,14 +106,29 @@ private struct ExerciseRow: View {
             Text(exercise.title).lineLimit(1)
         } icon: {
             if progress.solved {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.pass)
+                Image(systemName: "checkmark.circle.fill").rowTint(Theme.pass)
             } else if progress.passed > 0 {
-                Image(systemName: "circle.lefthalf.filled").foregroundStyle(Theme.warn)
+                Image(systemName: "circle.lefthalf.filled").rowTint(Theme.warn)
             } else {
-                Image(systemName: "circle").foregroundStyle(Catalog.exercises)
+                Image(systemName: "circle").rowTint(Catalog.exercises)
             }
         }
     }
+}
+
+/// Cor de um ícone ou selo numa linha da barra lateral. Na linha selecionada vira branco:
+/// sobre o azul da seleção as cores do app somem, ainda mais com "Aumentar contraste".
+private struct RowTint: ViewModifier {
+    @Environment(\.backgroundProminence) private var prominence
+    let color: Color
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(prominence == .increased ? AnyShapeStyle(.white) : AnyShapeStyle(color))
+    }
+}
+
+private extension View {
+    func rowTint(_ color: Color) -> some View { modifier(RowTint(color: color)) }
 }
 
 /// Quanto do curso já foi feito: capítulos lidos e exercícios resolvidos.
