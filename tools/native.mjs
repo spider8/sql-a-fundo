@@ -698,6 +698,47 @@ export const corrections = [
     find: "const col = pool.escapeIdentifier?.(ordenarPor) ?? `\"${ordenarPor.replace(/\"/g, '\"\"')}\"`;",
     replace: "const col = escapeIdentifier(ordenarPor);   // exportada pelo pacote pg (8.11+); também existe em client",
   },
+  // ---- c33: ORDER BY 1::text é uma constante e não ordena; função SQL em texto é conferida na criação; padding; exceção dos pinned ----
+  {
+    find: "WHERE c.oid = 'c33.v_pedido_cliente'::regclass\nORDER BY 1::text, 2;",
+    replace: "WHERE c.oid = 'c33.v_pedido_cliente'::regclass\nORDER BY a.grantee::regrole::text, 2;",
+  },
+  {
+    find: "&lt;@ c.conkey)\nORDER BY 1::text, 2;",
+    replace: "&lt;@ c.conkey)\nORDER BY c.conrelid::regclass::text, 2;",
+  },
+  {
+    find: "ORDER BY 2::text;",
+    replace: "ORDER BY relation::regclass::text;",
+  },
+  {
+    find: "ORDER BY 1::text;",
+    replace: "ORDER BY c.oid::regclass::text;",
+  },
+  {
+    find: "ORDER BY 1::text, 2::text;",
+    replace: "ORDER BY r.indexrelid::regclass::text, c.indexrelid::regclass::text;",
+  },
+  {
+    find: "GROUP BY 1 ORDER BY 2, 1::text;",
+    replace: "GROUP BY 1 ORDER BY 2, view_oid::regclass::text;",
+  },
+  {
+    find: "ORDER BY 1, 2::text;",
+    replace: "ORDER BY 1, c.oid::regclass::text;",
+  },
+  {
+    find: "<li><strong>PL/pgSQL</strong> (e funções SQL escritas com <code>AS '…'</code>): o corpo é texto em <code>prosrc</code>. Na criação, o validador da linguagem confere a sintaxe; os nomes de tabela só são resolvidos quando a função executa.",
+    replace: "<li><strong>PL/pgSQL</strong> (e funções SQL escritas com <code>AS '…'</code>): o corpo é texto em <code>prosrc</code>. Na criação, o validador do PL/pgSQL confere só a sintaxe, e os nomes de tabela são resolvidos quando a função executa; o da linguagem SQL confere também os nomes, mas descarta a análise e guarda só o texto.",
+  },
+  {
+    find: "Com <code>total</code> declarado antes de <code>nome</code>, o padding sumiria:",
+    replace: "Com <code>total</code> como primeira coluna, o padding sumiria:",
+  },
+  {
+    find: "se recusa a removê-los, mesmo com <code>CASCADE</code>, mesmo para superusuário.",
+    replace: "se recusa a removê-los, mesmo com <code>CASCADE</code>, mesmo para superusuário (há poucas exceções, como o schema <code>public</code>, de OID 2200, que pode ser removido).",
+  },
 ];
 
 export function adapt(html) {
