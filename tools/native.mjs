@@ -209,8 +209,137 @@ export const adaptations = [
   },
 ];
 
+// Erros de conteúdo do original, achados na leitura dos capítulos (dezembro de 2026). Cada fato
+// foi conferido no servidor do app, no sqlite3 ou na documentação antes de entrar aqui.
+export const corrections = [
+  // ---- c04-e3: a reescrita com OR col IS NULL não é equivalente ----
+  {
+    find: "costuma ser reescrita como <code>col = $1</code> (mais <code>OR col IS NULL</code> quando o parâmetro pode ser nulo)",
+    replace: "costuma ser reescrita como <code>col = $1</code> (ou <code>col = $1 OR (col IS NULL AND $1 IS NULL)</code> quando o parâmetro pode ser nulo)",
+  },
+  // ---- c05: o limite do hashed SubPlan inclui hash_mem_multiplier; FULL JOIN aceita mais que igualdade pura ----
+  {
+    find: "que só é usado se a tabela hash couber em <code>work_mem</code>; caso contrário",
+    replace: "que só é usado se a tabela hash couber em <code>work_mem</code> × <code>hash_mem_multiplier</code>; caso contrário",
+  },
+  {
+    find: "(vira SubPlan, quadrático se não couber em <code>work_mem</code>)",
+    replace: "(vira SubPlan, quadrático se a tabela hash não couber na memória)",
+  },
+  {
+    find: "<code>FULL JOIN</code> só aceita condições de igualdade (<code>0A000</code>).",
+    replace: "<code>FULL JOIN</code> precisa de ao menos uma igualdade na condição; só com desigualdade, dá <code>0A000</code>.",
+  },
+  // ---- c06: conjunto vazio, regr_count e a ordenação dos percentis ----
+  {
+    find: "<strong>Sobre um conjunto vazio, todo agregado devolve <code>NULL</code>, exceto <code>count</code></strong>, que devolve 0.",
+    replace: "<strong>Sobre um conjunto vazio, os agregados comuns devolvem <code>NULL</code>, exceto <code>count</code></strong>, que devolve 0 (<code>regr_count</code> também; os agregados hipotéticos da seção 9 têm regra própria).",
+  },
+  {
+    find: "Sobre conjunto vazio, todo agregado devolve <code>NULL</code>, exceto <code>count</code> (0).",
+    replace: "Sobre conjunto vazio, os agregados comuns devolvem <code>NULL</code>, exceto <code>count</code> (0).",
+  },
+  {
+    find: "Os agregados <code>corr</code> e <code>regr_*</code> recebem e devolvem <code>double precision</code>;",
+    replace: "Os agregados <code>corr</code> e <code>regr_*</code> recebem e devolvem <code>double precision</code> (menos <code>regr_count</code>, que devolve <code>bigint</code>);",
+  },
+  {
+    find: "Passar um array de frações devolve um array de percentis, com uma única ordenação. Isso é bem mais barato do que cinco agregados separados, cada um ordenando os dados de novo.",
+    replace: "Passar um array de frações devolve um array de percentis, com uma única ordenação e um agregado só. Cinco <code>percentile_disc</code> separados com o mesmo <code>ORDER BY</code> também dividem a ordenação (desde o PostgreSQL 11) e custam só um pouco mais; os dados são ordenados de novo quando a expressão de ordenação muda de um agregado para o outro.",
+  },
+  // ---- c25: PARALLEL UNSAFE e RESTRICTED são categorias diferentes ----
+  {
+    find: "as que escrevem, usam sequences, cursores ou estado de sessão ficam <code>UNSAFE</code>.",
+    replace: "as que escrevem, mexem na transação ou usam sequences ficam <code>UNSAFE</code>; as que usam cursores, tabelas temporárias ou outro estado da sessão ficam <code>RESTRICTED</code>: a consulta ainda pode ser paralela, mas a função só roda no processo líder.",
+  },
+  // ---- c28: IF EXISTS não olha se o índice é válido; o CIC só espera quem segura snapshot ou lock ----
+  {
+    find: "-- remove um resto inválido de tentativa anterior (DROP de índice válido não acontece por causa do IF)",
+    replace: "-- remove o índice se ele já existir, válido ou não: aqui só pode ser resto de tentativa anterior",
+  },
+  {
+    find: "Uma sessão <em>idle in transaction</em> esquecida faz um CIC ficar parado indefinidamente (sem bloquear ninguém, mas sem terminar).",
+    replace: "Uma transação esquecida que ainda segura um snapshot (<code>REPEATABLE READ</code>, cursor aberto, consulta longa), ou que escreveu nesta tabela e não terminou, faz um CIC ficar parado indefinidamente (sem bloquear ninguém, mas sem terminar).",
+  },
+  {
+    find: "Uma única sessão esquecida aberta, mesmo que nunca tenha tocado a tabela, segura o CIC.",
+    replace: "Uma única transação esquecida aberta com um snapshot antigo, mesmo que nunca tenha tocado a tabela, segura o CIC.",
+  },
+  // ---- c30: o capítulo de migrations é o 29; as contas do exercício ----
+  {
+    find: "E a regra que liga este capítulo ao 28:",
+    replace: "E a regra que liga este capítulo ao 29:",
+  },
+  {
+    find: "aqui, todas as contas consultadas são minúsculas, os planos custom são baratíssimos",
+    replace: "aqui, nenhuma das contas consultadas passa de algumas dezenas de linhas (várias nem têm lançamentos), os planos custom são baratíssimos",
+  },
+  // ---- c31: padrão SQL, versões, SQLite, MySQL, JSON e OUTPUT do SQL Server ----
+  {
+    find: "revisado em 1992, 1999, 2003, 2011, 2016 e 2023",
+    replace: "revisado em 1992, 1999, 2003, 2006, 2008, 2011, 2016 e 2023",
+  },
+  {
+    find: "<strong>SQLite 3.4x</strong>",
+    replace: "<strong>SQLite 3.5x</strong>",
+  },
+  {
+    find: "<th>SQLite 3.4x</th>",
+    replace: "<th>SQLite 3.5x</th>",
+  },
+  {
+    find: "(inteiro para inteiro maior, inteiro para numérico e ponto flutuante, data para timestamp) ou vão de tipos de texto entre si.",
+    replace: "(inteiro para inteiro maior, inteiro para numérico e ponto flutuante, data para timestamp), vão de tipos de texto entre si, ou levam a <code>oid</code> e aos tipos <code>reg*</code>, que são identificadores de objeto.",
+  },
+  {
+    find: "os mesmos três INSERTs falham (erros 1406, 1366 e 1264)",
+    replace: "os mesmos três INSERTs falham (erros 1406, 1265 e 1264)",
+  },
+  {
+    find: "-- 1366 Incorrect integer value: '3O' for column 'idade'   (gravou 3: prefixo numérico)",
+    replace: "-- 1265 Data truncated for column 'idade' at row 1       (gravou 3: prefixo numérico)",
+  },
+  {
+    find: "não acha a linha que guardou <code>'42 '</code> como texto",
+    replace: "não acha a linha que guardou <code>'42a'</code> como texto",
+  },
+  {
+    find: "Em todos, <code>-&gt;</code> devolve JSON e <code>-&gt;&gt;</code> devolve texto, mas o lado direito muda:",
+    replace: "Em todos, <code>-&gt;</code> devolve JSON e <code>-&gt;&gt;</code> devolve o valor solto (texto no PostgreSQL e no MySQL; no SQLite, texto, inteiro ou real, conforme o valor), mas o lado direito muda:",
+  },
+  {
+    find: "algo que nenhum dos outros três tem. Mover linhas entre tabelas vira um comando atômico:",
+    replace: "algo que MySQL e SQLite não têm (no SQL Server, o caminho é <code>DELETE … OUTPUT deleted.* INTO</code>). Mover linhas entre tabelas vira um comando atômico:",
+  },
+  // ---- c32: tsm_system_rows existe no servidor do app; uniq do ClickHouse não é HLL; índices do DuckDB ----
+  {
+    find: "acrescenta o método <code>SYSTEM_ROWS</code>; ela não está disponível neste ambiente:</p>",
+    replace: "acrescenta o método <code>SYSTEM_ROWS</code>; ela vem com o servidor, mas não está instalada no banco da loja:</p>",
+  },
+  {
+    find: "PostgreSQL (servidor com contrib)</figcaption><pre><code data-lang=\"postgresql (servidor com contrib)\">",
+    replace: "PostgreSQL (extensões do contrib)</figcaption><pre><code data-lang=\"postgresql (extensões do contrib)\">",
+  },
+  {
+    find: "<code>uniq</code> (ClickHouse) e da extensão",
+    replace: "<code>uniqCombined</code> e <code>uniqHLL12</code> (ClickHouse) e da extensão",
+  },
+  {
+    find: "<code>uniq</code> é um HLL;",
+    replace: "<code>uniq</code> é uma contagem aproximada de distintos (por amostragem de hashes; os HLL do ClickHouse são <code>uniqHLL12</code> e <code>uniqCombined</code>);",
+  },
+  {
+    find: "-- aproximado (HLL-like)",
+    replace: "-- aproximado               ",
+  },
+  {
+    find: "ClickHouse e DuckDB têm índices esparsos (min/max por bloco), não B-trees por linha.",
+    replace: "O índice principal do ClickHouse e os zonemaps do DuckDB são esparsos (uma entrada ou um min/max por bloco), feitos para pular blocos, não para achar uma linha.",
+  },
+];
+
 export function adapt(html) {
-  for (const { find, replace, times = 1 } of adaptations) {
+  for (const { find, replace, times = 1 } of [...adaptations, ...corrections]) {
     const found = html.split(find).length - 1;
     if (found !== times) throw new Error(`adaptação: esperava ${times} ocorrência(s), achei ${found}: ${find.slice(0, 90)}`);
     html = html.replaceAll(find, () => replace);

@@ -140,3 +140,14 @@ Coisas que custaram tempo neste projeto e a regra que evita repetir.
   ícone também: ele não herda o estilo do `Label`, nem obedece a `.tint`. Fora da seleção o
   modificador não mexe em nada, para a cor do sistema continuar valendo. Só se vê com o
   sistema da VM no escuro; `-appearance dark` sozinho mostra o mesmo defeito.
+
+- **Erro de conteúdo do guia entra em `corrections`, em `tools/native.mjs`.** O HTML de origem
+  fica como é; `adapt` aplica `adaptations` (PGlite → servidor) e depois `corrections` (fatos
+  errados no original), cada trecho com a contagem exata. Antes de aceitar um achado de revisão,
+  procure o trecho no HTML: dois "erros" eram só perda do conversor para texto (um `2¹⁴` e uma
+  caixa de aviso).
+- **`lc_time` vinha do locale da máquina do `initdb`.** O capítulo 6 diz que `to_char(…, 'TMDy')`
+  sai em inglês porque `lc_time` é `C`; era `en_US.UTF-8` aqui e seria `pt_BR` em outro Mac.
+  Regra: `configure()` fixa `lc_time = 'C'`.
+- **Revisão de conteúdo com muitos subagentes de uma vez estoura o limite de uso.** Um grupo de
+  dois ou três capítulos por vez, perguntando antes do próximo.
